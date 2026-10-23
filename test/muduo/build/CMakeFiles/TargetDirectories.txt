@@ -1,0 +1,3 @@
+/home/xiaoming/wechat/test/muduo/build/CMakeFiles/server.dir
+/home/xiaoming/wechat/test/muduo/build/CMakeFiles/edit_cache.dir
+/home/xiaoming/wechat/test/muduo/build/CMakeFiles/rebuild_cache.dir

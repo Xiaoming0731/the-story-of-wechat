@@ -1,0 +1,32 @@
+[
+{
+  "directory": "/home/xiaoming/wechat/build/src/server",
+  "command": "/usr/bin/g++  -I/home/xiaoming/wechat/include -I/home/xiaoming/wechat/include/server -I/home/xiaoming/wechat/include/server/db -I/home/xiaoming/wechat/thirdparty -g -g -o CMakeFiles/ChatServer.dir/charservice.cpp.o -c /home/xiaoming/wechat/src/server/charservice.cpp",
+  "file": "/home/xiaoming/wechat/src/server/charservice.cpp",
+  "output": "src/server/CMakeFiles/ChatServer.dir/charservice.cpp.o"
+},
+{
+  "directory": "/home/xiaoming/wechat/build/src/server",
+  "command": "/usr/bin/g++  -I/home/xiaoming/wechat/include -I/home/xiaoming/wechat/include/server -I/home/xiaoming/wechat/include/server/db -I/home/xiaoming/wechat/thirdparty -g -g -o CMakeFiles/ChatServer.dir/chatserver.cpp.o -c /home/xiaoming/wechat/src/server/chatserver.cpp",
+  "file": "/home/xiaoming/wechat/src/server/chatserver.cpp",
+  "output": "src/server/CMakeFiles/ChatServer.dir/chatserver.cpp.o"
+},
+{
+  "directory": "/home/xiaoming/wechat/build/src/server",
+  "command": "/usr/bin/g++  -I/home/xiaoming/wechat/include -I/home/xiaoming/wechat/include/server -I/home/xiaoming/wechat/include/server/db -I/home/xiaoming/wechat/thirdparty -g -g -o CMakeFiles/ChatServer.dir/main.cpp.o -c /home/xiaoming/wechat/src/server/main.cpp",
+  "file": "/home/xiaoming/wechat/src/server/main.cpp",
+  "output": "src/server/CMakeFiles/ChatServer.dir/main.cpp.o"
+},
+{
+  "directory": "/home/xiaoming/wechat/build/src/server",
+  "command": "/usr/bin/g++  -I/home/xiaoming/wechat/include -I/home/xiaoming/wechat/include/server -I/home/xiaoming/wechat/include/server/db -I/home/xiaoming/wechat/thirdparty -g -g -o CMakeFiles/ChatServer.dir/usermodel.cpp.o -c /home/xiaoming/wechat/src/server/usermodel.cpp",
+  "file": "/home/xiaoming/wechat/src/server/usermodel.cpp",
+  "output": "src/server/CMakeFiles/ChatServer.dir/usermodel.cpp.o"
+},
+{
+  "directory": "/home/xiaoming/wechat/build/src/server",
+  "command": "/usr/bin/g++  -I/home/xiaoming/wechat/include -I/home/xiaoming/wechat/include/server -I/home/xiaoming/wechat/include/server/db -I/home/xiaoming/wechat/thirdparty -g -g -o CMakeFiles/ChatServer.dir/db/db.cpp.o -c /home/xiaoming/wechat/src/server/db/db.cpp",
+  "file": "/home/xiaoming/wechat/src/server/db/db.cpp",
+  "output": "src/server/CMakeFiles/ChatServer.dir/db/db.cpp.o"
+}
+]
