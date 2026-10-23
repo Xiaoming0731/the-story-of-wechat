@@ -19,6 +19,12 @@
 },
 {
   "directory": "/home/xiaoming/wechat/build/src/server",
+  "command": "/usr/bin/g++  -I/home/xiaoming/wechat/include -I/home/xiaoming/wechat/include/server -I/home/xiaoming/wechat/include/server/db -I/home/xiaoming/wechat/thirdparty -g -g -o CMakeFiles/ChatServer.dir/offlinemessagemodel.cpp.o -c /home/xiaoming/wechat/src/server/offlinemessagemodel.cpp",
+  "file": "/home/xiaoming/wechat/src/server/offlinemessagemodel.cpp",
+  "output": "src/server/CMakeFiles/ChatServer.dir/offlinemessagemodel.cpp.o"
+},
+{
+  "directory": "/home/xiaoming/wechat/build/src/server",
   "command": "/usr/bin/g++  -I/home/xiaoming/wechat/include -I/home/xiaoming/wechat/include/server -I/home/xiaoming/wechat/include/server/db -I/home/xiaoming/wechat/thirdparty -g -g -o CMakeFiles/ChatServer.dir/usermodel.cpp.o -c /home/xiaoming/wechat/src/server/usermodel.cpp",
   "file": "/home/xiaoming/wechat/src/server/usermodel.cpp",
   "output": "src/server/CMakeFiles/ChatServer.dir/usermodel.cpp.o"

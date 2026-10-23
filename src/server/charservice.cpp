@@ -2,6 +2,9 @@
 #include "public.hpp"
 #include <muduo/base/Logging.h>
 #include "usermodel.hpp"
+#include "offlinemessagemodel.hpp"
+#include <vector>
+using namespace std;
 using namespace placeholders;
 
 ChatService *ChatService::instance()
@@ -14,6 +17,11 @@ ChatService::ChatService()
     _msgHandlerMap.emplace(LOGIN_MSG, std::bind(&ChatService::login, this, _1, _2, _3));
     _msgHandlerMap.emplace(REG_MSG, std::bind(&ChatService::reg, this, _1, _2, _3));
     _msgHandlerMap.emplace(ONE_CHAT_MSG, std::bind(&ChatService::oneChat, this, _1, _2, _3));
+}
+
+void ChatService::reset()
+{
+    _userModel.resetState();
 }
 
 MsgHandler ChatService::getHandler(int msgid)
@@ -72,6 +80,14 @@ void ChatService::login(const TcpConnectionPtr &conn, json &js, Timestamp time)
                 response["errno"] = 0;
                 response["id"] = user.getId();
                 response["name"] = user.getName();
+
+                vector<string> vec = _offlineMsgModel.query(id);
+                if (!vec.empty())
+                {
+                    response["offlinemsg"] = vec;
+                    _offlineMsgModel.remove(id);
+                }
+
                 conn->send(response.dump());
             }
         }
@@ -143,14 +159,17 @@ void ChatService::oneChat(const TcpConnectionPtr &conn, json &js, Timestamp time
         if (it != _userConnMap.end())
         {
             it->second->send(js.dump());
-            return ;
+            return;
         }
     }
+    _offlineMsgModel.insert(toid, js.dump());
 }
 /*
 {"msgid":1,"id":1,"password":"123456"}
 {"msgid":1,"id":2,"password":"333"}
 {"msgid":3,"name":"xiao liu","password":"333"}
 {"msgid":5,"id":1,"from":"xiao ming","to":2,"msg":"hello!"}
+{"msgid":5,"id":1,"from":"xiao ming","to":2,"msg":"how are you!"}
 {"msgid":5,"id":2,"from":"xiao liu","to":1,"msg":"how are you?"}
-*/ 
+{"msgid":5,"id":2,"from":"xiao liu","to":1,"msg":"I'm ok,and you?"}
+*/

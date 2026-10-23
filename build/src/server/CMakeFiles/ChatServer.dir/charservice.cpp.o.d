@@ -312,9 +312,11 @@ src/server/CMakeFiles/ChatServer.dir/charservice.cpp.o: \
  /usr/include/boost/any/detail/placeholder.hpp /usr/include/c++/15/mutex \
  /usr/include/c++/15/bits/std_mutex.h \
  /usr/include/c++/15/bits/unique_lock.h \
+ /home/xiaoming/wechat/include/server/offlinemessagemodel.hpp \
  /home/xiaoming/wechat/include/server/usermodel.hpp \
  /home/xiaoming/wechat/include/server/user.hpp \
  /home/xiaoming/wechat/include/public.hpp \
  /usr/local/include/muduo/base/Logging.h \
  /usr/local/include/muduo/base/LogStream.h \
- /home/xiaoming/wechat/include/server/usermodel.hpp
+ /home/xiaoming/wechat/include/server/usermodel.hpp \
+ /home/xiaoming/wechat/include/server/offlinemessagemodel.hpp

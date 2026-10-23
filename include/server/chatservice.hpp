@@ -5,6 +5,7 @@
 #include <unordered_map>
 #include <functional>
 #include <mutex>
+#include "offlinemessagemodel.hpp"
 #include "usermodel.hpp"
 using namespace std;
 using namespace muduo;
@@ -22,6 +23,7 @@ public:
     MsgHandler getHandler(int msgid);
     void clientCloseException(const TcpConnectionPtr &conn);
     void oneChat(const TcpConnectionPtr &conn, json &js, Timestamp time);
+    void reset();
 
 private:
     ChatService();
@@ -29,6 +31,7 @@ private:
     UserModel _userModel;
     unordered_map<int,TcpConnectionPtr> _userConnMap;
     mutex _connMutex; 
+    OfflineMsgModel _offlineMsgModel;
 };
 
 #endif
