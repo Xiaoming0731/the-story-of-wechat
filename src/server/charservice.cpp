@@ -17,6 +17,7 @@ ChatService::ChatService()
     _msgHandlerMap.emplace(LOGIN_MSG, std::bind(&ChatService::login, this, _1, _2, _3));
     _msgHandlerMap.emplace(REG_MSG, std::bind(&ChatService::reg, this, _1, _2, _3));
     _msgHandlerMap.emplace(ONE_CHAT_MSG, std::bind(&ChatService::oneChat, this, _1, _2, _3));
+    _msgHandlerMap.emplace(ADD_FRIEND_MSG, std::bind(&ChatService::addFriend, this, _1, _2, _3));
 }
 
 void ChatService::reset()
@@ -88,6 +89,20 @@ void ChatService::login(const TcpConnectionPtr &conn, json &js, Timestamp time)
                     _offlineMsgModel.remove(id);
                 }
 
+                vector<User> uservec = _friendModel.query(id);
+                if (!uservec.empty())
+                {
+                    vector<json> vec2;
+                    for(User& user:uservec)
+                    {
+                        json js;
+                        js["id"]=user.getId();
+                        js["name"]=user.getName();
+                        js["state"]=user.getState();
+                        vec2.push_back(js);
+                    }
+                    response["friends"]=vec2;
+                }
                 conn->send(response.dump());
             }
         }
@@ -164,12 +179,28 @@ void ChatService::oneChat(const TcpConnectionPtr &conn, json &js, Timestamp time
     }
     _offlineMsgModel.insert(toid, js.dump());
 }
+
+void ChatService::addFriend(const TcpConnectionPtr &conn, json &js, Timestamp time)
+{
+    int userid = js["id"];
+    int friendid = js["friendid"];
+
+    _friendModel.insert(userid, friendid);
+}
 /*
-{"msgid":1,"id":1,"password":"123456"}
+登录：
+{"msgid":1,"id":1,"password":"123456"}  
 {"msgid":1,"id":2,"password":"333"}
+
+注册：
 {"msgid":3,"name":"xiao liu","password":"333"}
+
+发消息：
 {"msgid":5,"id":1,"from":"xiao ming","to":2,"msg":"hello!"}
 {"msgid":5,"id":1,"from":"xiao ming","to":2,"msg":"how are you!"}
 {"msgid":5,"id":2,"from":"xiao liu","to":1,"msg":"how are you?"}
 {"msgid":5,"id":2,"from":"xiao liu","to":1,"msg":"I'm ok,and you?"}
+
+加好友：
+{"msgid":6,"id":1,"friendid":2}  
 */

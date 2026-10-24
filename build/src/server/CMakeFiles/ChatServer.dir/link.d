@@ -4,6 +4,7 @@
   /usr/lib/gcc/x86_64-linux-gnu/15/crtbeginS.o \
   CMakeFiles/ChatServer.dir/charservice.cpp.o \
   CMakeFiles/ChatServer.dir/chatserver.cpp.o \
+  CMakeFiles/ChatServer.dir/friendmodel.cpp.o \
   CMakeFiles/ChatServer.dir/main.cpp.o \
   CMakeFiles/ChatServer.dir/offlinemessagemodel.cpp.o \
   CMakeFiles/ChatServer.dir/usermodel.cpp.o \
@@ -55,6 +56,8 @@
 CMakeFiles/ChatServer.dir/charservice.cpp.o:
 
 CMakeFiles/ChatServer.dir/chatserver.cpp.o:
+
+CMakeFiles/ChatServer.dir/friendmodel.cpp.o:
 
 CMakeFiles/ChatServer.dir/main.cpp.o:
 

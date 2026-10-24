@@ -7,6 +7,7 @@
 #include <mutex>
 #include "offlinemessagemodel.hpp"
 #include "usermodel.hpp"
+#include "friendmodel.hpp"
 using namespace std;
 using namespace muduo;
 using namespace muduo::net;
@@ -23,6 +24,7 @@ public:
     MsgHandler getHandler(int msgid);
     void clientCloseException(const TcpConnectionPtr &conn);
     void oneChat(const TcpConnectionPtr &conn, json &js, Timestamp time);
+    void addFriend(const TcpConnectionPtr &conn, json &js, Timestamp time);
     void reset();
 
 private:
@@ -32,6 +34,7 @@ private:
     unordered_map<int,TcpConnectionPtr> _userConnMap;
     mutex _connMutex; 
     OfflineMsgModel _offlineMsgModel;
+    FriendModel _friendModel;
 };
 
 #endif

@@ -315,6 +315,7 @@ src/server/CMakeFiles/ChatServer.dir/charservice.cpp.o: \
  /home/xiaoming/wechat/include/server/offlinemessagemodel.hpp \
  /home/xiaoming/wechat/include/server/usermodel.hpp \
  /home/xiaoming/wechat/include/server/user.hpp \
+ /home/xiaoming/wechat/include/server/friendmodel.hpp \
  /home/xiaoming/wechat/include/public.hpp \
  /usr/local/include/muduo/base/Logging.h \
  /usr/local/include/muduo/base/LogStream.h \

@@ -324,4 +324,5 @@ src/server/CMakeFiles/ChatServer.dir/chatserver.cpp.o: \
  /usr/include/c++/15/bits/unique_lock.h \
  /home/xiaoming/wechat/include/server/offlinemessagemodel.hpp \
  /home/xiaoming/wechat/include/server/usermodel.hpp \
- /home/xiaoming/wechat/include/server/user.hpp
+ /home/xiaoming/wechat/include/server/user.hpp \
+ /home/xiaoming/wechat/include/server/friendmodel.hpp

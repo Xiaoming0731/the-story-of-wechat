@@ -324,6 +324,7 @@ src/server/CMakeFiles/ChatServer.dir/main.cpp.o: \
  /home/xiaoming/wechat/include/server/offlinemessagemodel.hpp \
  /home/xiaoming/wechat/include/server/usermodel.hpp \
  /home/xiaoming/wechat/include/server/user.hpp \
+ /home/xiaoming/wechat/include/server/friendmodel.hpp \
  /usr/include/c++/15/iostream /usr/include/signal.h \
  /usr/include/x86_64-linux-gnu/bits/signum-generic.h \
  /usr/include/x86_64-linux-gnu/bits/signum-arch.h \
