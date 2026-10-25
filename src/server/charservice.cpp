@@ -93,15 +93,15 @@ void ChatService::login(const TcpConnectionPtr &conn, json &js, Timestamp time)
                 if (!uservec.empty())
                 {
                     vector<json> vec2;
-                    for(User& user:uservec)
+                    for (User &user : uservec)
                     {
                         json js;
-                        js["id"]=user.getId();
-                        js["name"]=user.getName();
-                        js["state"]=user.getState();
+                        js["id"] = user.getId();
+                        js["name"] = user.getName();
+                        js["state"] = user.getState();
                         vec2.push_back(js);
                     }
-                    response["friends"]=vec2;
+                    response["friends"] = vec2;
                 }
                 conn->send(response.dump());
             }
@@ -187,9 +187,48 @@ void ChatService::addFriend(const TcpConnectionPtr &conn, json &js, Timestamp ti
 
     _friendModel.insert(userid, friendid);
 }
+void ChatService::createGroup(const TcpConnectionPtr &conn, json &js, Timestamp time)
+{
+    int userid = js["id"];
+    string name = js["groupname"];
+    string desc = js["groupdesc"];
+
+    Group group(-1, name, desc);
+    if (_groupModel.createGroup(group))
+    {
+        _groupModel.addGroup(userid, group.getId(), "creator");
+    }
+}
+
+void ChatService::addGroup(const TcpConnectionPtr &conn, json &js, Timestamp time)
+{
+    int userid = js["id"];
+    int groupid = js["groupid"];
+    _groupModel.addGroup(userid, groupid, "normal");
+}
+void ChatService::groupChat(const TcpConnectionPtr &conn, json &js, Timestamp time)
+{
+    int userid = js["id"];
+    int groupid = js["groupid"];
+    vector<int> useridvec = _groupModel.queryGroupUsers(userid, groupid);
+    lock_guard<mutex> lock(_connMutex);
+    for (int id : useridvec)
+    {
+        auto it = _userConnMap.find(id);
+        if (it != _userConnMap.end())
+        {
+            it->second->send(js.dump());
+        }
+        else
+        {
+            _offlineMsgModel.insert(id,js.dump());
+        }
+    }
+}
+
 /*
 登录：
-{"msgid":1,"id":1,"password":"123456"}  
+{"msgid":1,"id":1,"password":"123456"}
 {"msgid":1,"id":2,"password":"333"}
 
 注册：
@@ -202,5 +241,5 @@ void ChatService::addFriend(const TcpConnectionPtr &conn, json &js, Timestamp ti
 {"msgid":5,"id":2,"from":"xiao liu","to":1,"msg":"I'm ok,and you?"}
 
 加好友：
-{"msgid":6,"id":1,"friendid":2}  
+{"msgid":6,"id":1,"friendid":2}
 */

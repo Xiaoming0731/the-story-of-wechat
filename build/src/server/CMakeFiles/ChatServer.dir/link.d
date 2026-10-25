@@ -4,11 +4,12 @@
   /usr/lib/gcc/x86_64-linux-gnu/15/crtbeginS.o \
   CMakeFiles/ChatServer.dir/charservice.cpp.o \
   CMakeFiles/ChatServer.dir/chatserver.cpp.o \
-  CMakeFiles/ChatServer.dir/friendmodel.cpp.o \
   CMakeFiles/ChatServer.dir/main.cpp.o \
-  CMakeFiles/ChatServer.dir/offlinemessagemodel.cpp.o \
-  CMakeFiles/ChatServer.dir/usermodel.cpp.o \
   CMakeFiles/ChatServer.dir/db/db.cpp.o \
+  CMakeFiles/ChatServer.dir/model/friendmodel.cpp.o \
+  CMakeFiles/ChatServer.dir/model/groupmodel.cpp.o \
+  CMakeFiles/ChatServer.dir/model/offlinemessagemodel.cpp.o \
+  CMakeFiles/ChatServer.dir/model/usermodel.cpp.o \
   /usr/local/lib/libmuduo_net.a \
   /usr/local/lib/libmuduo_base.a \
   /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/libmysqlclient.so \
@@ -57,15 +58,17 @@ CMakeFiles/ChatServer.dir/charservice.cpp.o:
 
 CMakeFiles/ChatServer.dir/chatserver.cpp.o:
 
-CMakeFiles/ChatServer.dir/friendmodel.cpp.o:
-
 CMakeFiles/ChatServer.dir/main.cpp.o:
 
-CMakeFiles/ChatServer.dir/offlinemessagemodel.cpp.o:
-
-CMakeFiles/ChatServer.dir/usermodel.cpp.o:
-
 CMakeFiles/ChatServer.dir/db/db.cpp.o:
+
+CMakeFiles/ChatServer.dir/model/friendmodel.cpp.o:
+
+CMakeFiles/ChatServer.dir/model/groupmodel.cpp.o:
+
+CMakeFiles/ChatServer.dir/model/offlinemessagemodel.cpp.o:
+
+CMakeFiles/ChatServer.dir/model/usermodel.cpp.o:
 
 /usr/local/lib/libmuduo_net.a:
 

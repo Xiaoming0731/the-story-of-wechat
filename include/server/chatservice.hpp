@@ -8,6 +8,7 @@
 #include "offlinemessagemodel.hpp"
 #include "usermodel.hpp"
 #include "friendmodel.hpp"
+#include "groupmodel.hpp"
 using namespace std;
 using namespace muduo;
 using namespace muduo::net;
@@ -25,6 +26,9 @@ public:
     void clientCloseException(const TcpConnectionPtr &conn);
     void oneChat(const TcpConnectionPtr &conn, json &js, Timestamp time);
     void addFriend(const TcpConnectionPtr &conn, json &js, Timestamp time);
+    void createGroup(const TcpConnectionPtr &conn, json &js, Timestamp time);
+    void addGroup(const TcpConnectionPtr &conn, json &js, Timestamp time);
+    void groupChat(const TcpConnectionPtr &conn, json &js, Timestamp time);
     void reset();
 
 private:
@@ -35,6 +39,7 @@ private:
     mutex _connMutex; 
     OfflineMsgModel _offlineMsgModel;
     FriendModel _friendModel;
+    GroupModel _groupModel; 
 };
 
 #endif

@@ -4,7 +4,7 @@
 # compile CXX with /usr/bin/g++
 CXX_DEFINES = 
 
-CXX_INCLUDES = -I/home/xiaoming/wechat/include -I/home/xiaoming/wechat/include/server -I/home/xiaoming/wechat/include/server/db -I/home/xiaoming/wechat/thirdparty
+CXX_INCLUDES = -I/home/xiaoming/wechat/include -I/home/xiaoming/wechat/include/server -I/home/xiaoming/wechat/include/server/db -I/home/xiaoming/wechat/include/server/model -I/home/xiaoming/wechat/thirdparty
 
 CXX_FLAGS = -g -g
 

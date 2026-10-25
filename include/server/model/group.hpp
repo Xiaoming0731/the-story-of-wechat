@@ -14,7 +14,7 @@ public:
         this->name=name;
         this->desc=desc;
     }
-    ~Group();
+    // ~Group();
 
     void setId(int id){this->id=id;}
     void setName(string name){this->name=name;}
