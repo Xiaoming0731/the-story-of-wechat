@@ -1,0 +1,1 @@
+/usr/bin/g++ -g -g -Wl,--dependency-file=CMakeFiles/ChatClient.dir/link.d CMakeFiles/ChatClient.dir/main.cpp.o -o /home/xiaoming/wechat/bin/ChatClient  -lpthread

@@ -18,6 +18,11 @@ ChatService::ChatService()
     _msgHandlerMap.emplace(REG_MSG, std::bind(&ChatService::reg, this, _1, _2, _3));
     _msgHandlerMap.emplace(ONE_CHAT_MSG, std::bind(&ChatService::oneChat, this, _1, _2, _3));
     _msgHandlerMap.emplace(ADD_FRIEND_MSG, std::bind(&ChatService::addFriend, this, _1, _2, _3));
+    _msgHandlerMap.emplace(CREATE_GROUP_MSG, std::bind(&ChatService::createGroup, this, _1, _2, _3));
+    _msgHandlerMap.emplace(ADD_GROUP_MSG, std::bind(&ChatService::addGroup, this, _1, _2, _3));
+    _msgHandlerMap.emplace(GROUP_CHAT_MSG, std::bind(&ChatService::groupChat, this, _1, _2, _3));
+    _msgHandlerMap.emplace(LOGINOUT_MSG, std::bind(&ChatService::loginout, this, _1, _2, _3));
+
 }
 
 void ChatService::reset()
@@ -92,16 +97,44 @@ void ChatService::login(const TcpConnectionPtr &conn, json &js, Timestamp time)
                 vector<User> uservec = _friendModel.query(id);
                 if (!uservec.empty())
                 {
-                    vector<json> vec2;
+                    vector<string> vec2;
                     for (User &user : uservec)
                     {
                         json js;
                         js["id"] = user.getId();
                         js["name"] = user.getName();
                         js["state"] = user.getState();
-                        vec2.push_back(js);
+                        vec2.push_back(js.dump());
                     }
                     response["friends"] = vec2;
+                }
+
+                vector<Group> groupvec = _groupModel.queryGroup(id);
+                if (!groupvec.empty())
+                {
+                    vector<string> vec3;
+                    for (Group &group : groupvec)
+                    {
+                        json js;
+                        js["id"] = group.getId();
+                        js["groupname"] = group.getName();
+                        js["groupdesc"] = group.getDesc();
+
+                        vector<string> vec2;
+                        for (GroupUser &user : group.getUsers())
+                        {
+                            json js1;
+                            js1["id"] = user.getId();
+                            js1["name"] = user.getName();
+                            js1["state"] = user.getState();
+                            js1["role"] = user.getRole();
+                            vec2.push_back(js1.dump());
+                        }
+                        js["users"] = vec2;
+
+                        vec3.push_back(js.dump());
+                    }
+                    response["groups"] = vec3;
                 }
                 conn->send(response.dump());
             }
@@ -226,10 +259,35 @@ void ChatService::groupChat(const TcpConnectionPtr &conn, json &js, Timestamp ti
     }
 }
 
+void ChatService::loginout(const TcpConnectionPtr &conn, json &js, Timestamp time)
+{
+    int userid = js["id"];
+
+    {
+        lock_guard<mutex> lock(_connMutex);
+        auto it = _userConnMap.find(userid);
+        if (it != _userConnMap.end())
+        {
+            _userConnMap.erase(it);
+        }
+    }
+
+    User user;
+    user.setId(userid);
+    user.setState("offline");
+    _userModel.updateState(user);
+
+    json response;
+    response["msgid"] = LOGINOUT_MSG_ACK;
+    response["errno"] = 0;
+    conn->send(response.dump());
+}
+
 /*
 登录：
 {"msgid":1,"id":1,"password":"123456"}
 {"msgid":1,"id":2,"password":"333"}
+{"msgid":1,"id":3,"password":"444"}
 
 注册：
 {"msgid":3,"name":"xiao liu","password":"333"}

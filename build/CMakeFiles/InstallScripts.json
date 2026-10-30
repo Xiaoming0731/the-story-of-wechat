@@ -3,7 +3,8 @@
 	[
 		"/home/xiaoming/wechat/build/cmake_install.cmake",
 		"/home/xiaoming/wechat/build/src/cmake_install.cmake",
-		"/home/xiaoming/wechat/build/src/server/cmake_install.cmake"
+		"/home/xiaoming/wechat/build/src/server/cmake_install.cmake",
+		"/home/xiaoming/wechat/build/src/client/cmake_install.cmake"
 	],
 	"Parallel" : false
 }

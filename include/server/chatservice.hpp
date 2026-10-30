@@ -29,6 +29,7 @@ public:
     void createGroup(const TcpConnectionPtr &conn, json &js, Timestamp time);
     void addGroup(const TcpConnectionPtr &conn, json &js, Timestamp time);
     void groupChat(const TcpConnectionPtr &conn, json &js, Timestamp time);
+    void loginout(const TcpConnectionPtr &conn, json &js, Timestamp time);
     void reset();
 
 private:

@@ -46,5 +46,11 @@
   "command": "/usr/bin/g++  -I/home/xiaoming/wechat/include -I/home/xiaoming/wechat/include/server -I/home/xiaoming/wechat/include/server/db -I/home/xiaoming/wechat/include/server/model -I/home/xiaoming/wechat/thirdparty -g -g -o CMakeFiles/ChatServer.dir/model/usermodel.cpp.o -c /home/xiaoming/wechat/src/server/model/usermodel.cpp",
   "file": "/home/xiaoming/wechat/src/server/model/usermodel.cpp",
   "output": "src/server/CMakeFiles/ChatServer.dir/model/usermodel.cpp.o"
+},
+{
+  "directory": "/home/xiaoming/wechat/build/src/client",
+  "command": "/usr/bin/g++  -I/home/xiaoming/wechat/include -I/home/xiaoming/wechat/include/server -I/home/xiaoming/wechat/include/server/db -I/home/xiaoming/wechat/include/server/model -I/home/xiaoming/wechat/thirdparty -g -g -o CMakeFiles/ChatClient.dir/main.cpp.o -c /home/xiaoming/wechat/src/client/main.cpp",
+  "file": "/home/xiaoming/wechat/src/client/main.cpp",
+  "output": "src/client/CMakeFiles/ChatClient.dir/main.cpp.o"
 }
 ]

@@ -11,7 +11,10 @@ enum EnMsgType{
 
     CREATE_GROUP_MSG,
     ADD_GROUP_MSG,
-    GROUP_CHAT_MSG
+    GROUP_CHAT_MSG,
+
+    LOGINOUT_MSG,
+    LOGINOUT_MSG_ACK
 };
 
 #endif
