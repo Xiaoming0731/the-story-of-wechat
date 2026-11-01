@@ -328,6 +328,12 @@ src/server/CMakeFiles/ChatServer.dir/main.cpp.o: \
  /home/xiaoming/wechat/include/server/model/groupmodel.hpp \
  /home/xiaoming/wechat/include/server/model/group.hpp \
  /home/xiaoming/wechat/include/server/model/groupuser.hpp \
+ /home/xiaoming/wechat/include/server/redis/redis.hpp \
+ /usr/include/hiredis/hiredis.h /usr/include/hiredis/read.h \
+ /usr/include/x86_64-linux-gnu/sys/time.h /usr/include/hiredis/sds.h \
+ /usr/include/hiredis/alloc.h /usr/include/c++/15/thread \
+ /usr/include/c++/15/bits/std_thread.h \
+ /usr/include/c++/15/bits/this_thread_sleep.h \
  /usr/include/c++/15/iostream /usr/include/signal.h \
  /usr/include/x86_64-linux-gnu/bits/signum-generic.h \
  /usr/include/x86_64-linux-gnu/bits/signum-arch.h \
@@ -349,4 +355,5 @@ src/server/CMakeFiles/ChatServer.dir/main.cpp.o: \
  /usr/include/x86_64-linux-gnu/bits/ss_flags.h \
  /usr/include/x86_64-linux-gnu/bits/types/struct_sigstack.h \
  /usr/include/x86_64-linux-gnu/bits/sigthread.h \
- /usr/include/x86_64-linux-gnu/bits/signal_ext.h
+ /usr/include/x86_64-linux-gnu/bits/signal_ext.h \
+ /usr/include/c++/15/stdlib.h

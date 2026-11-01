@@ -23,6 +23,10 @@ ChatService::ChatService()
     _msgHandlerMap.emplace(GROUP_CHAT_MSG, std::bind(&ChatService::groupChat, this, _1, _2, _3));
     _msgHandlerMap.emplace(LOGINOUT_MSG, std::bind(&ChatService::loginout, this, _1, _2, _3));
 
+    if(_redis.connect())
+    {
+        _redis.init_notify_handler(std::bind(&ChatService::handleRedisSubscribeMessage,this,_1,_2));
+    }
 }
 
 void ChatService::reset()
@@ -78,8 +82,10 @@ void ChatService::login(const TcpConnectionPtr &conn, json &js, Timestamp time)
                     _userConnMap.insert({id, conn});
                 }
 
+                _redis.subscribe(id);
                 user.setState("online");
                 _userModel.updateState(user);
+
 
                 json response;
                 response["msgid"] = LOGIN_MSG_ACK;
@@ -191,6 +197,7 @@ void ChatService::clientCloseException(const TcpConnectionPtr &conn)
             }
         }
     }
+    _redis.unsubscribe(user.getId());
     if (user.getId() != -1)
     {
         user.setState("offline");
@@ -209,6 +216,12 @@ void ChatService::oneChat(const TcpConnectionPtr &conn, json &js, Timestamp time
             it->second->send(js.dump());
             return;
         }
+    }
+    User user=_userModel.query(toid);
+    if(user.getState()=="online")
+    {
+        _redis.publish(toid,js.dump());
+        return ;
     }
     _offlineMsgModel.insert(toid, js.dump());
 }
@@ -254,7 +267,16 @@ void ChatService::groupChat(const TcpConnectionPtr &conn, json &js, Timestamp ti
         }
         else
         {
-            _offlineMsgModel.insert(id,js.dump());
+            User user=_userModel.query(id);
+            if(user.getState()=="online")
+            {
+                _redis.publish(id,js.dump());
+            }
+            else 
+            {
+                _offlineMsgModel.insert(id,js.dump());
+            }
+            
         }
     }
 }
@@ -271,6 +293,7 @@ void ChatService::loginout(const TcpConnectionPtr &conn, json &js, Timestamp tim
             _userConnMap.erase(it);
         }
     }
+    _redis.unsubscribe(userid);
 
     User user;
     user.setId(userid);
@@ -281,6 +304,19 @@ void ChatService::loginout(const TcpConnectionPtr &conn, json &js, Timestamp tim
     response["msgid"] = LOGINOUT_MSG_ACK;
     response["errno"] = 0;
     conn->send(response.dump());
+}
+
+void ChatService::handleRedisSubscribeMessage(int userid,string msg)
+{
+    json js=json::parse(msg.c_str());
+    lock_guard<mutex> lock(_connMutex);
+    auto it=_userConnMap.find(userid);
+    if(it!=_userConnMap.end())
+    {
+        it->second->send(js.dump());
+        return ;
+    }
+    _offlineMsgModel.insert(userid,msg);
 }
 
 /*

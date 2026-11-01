@@ -68,6 +68,12 @@
 				"file" : 1,
 				"line" : 12,
 				"parent" : 3
+			},
+			{
+				"command" : 2,
+				"file" : 1,
+				"line" : 13,
+				"parent" : 3
 			}
 		]
 	},
@@ -105,6 +111,10 @@
 				},
 				{
 					"backtrace" : 8,
+					"path" : "/home/xiaoming/wechat/include/server/redis"
+				},
+				{
+					"backtrace" : 9,
 					"path" : "/home/xiaoming/wechat/thirdparty"
 				}
 			],

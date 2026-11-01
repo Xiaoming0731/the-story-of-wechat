@@ -328,4 +328,10 @@ src/server/CMakeFiles/ChatServer.dir/chatserver.cpp.o: \
  /home/xiaoming/wechat/include/server/model/friendmodel.hpp \
  /home/xiaoming/wechat/include/server/model/groupmodel.hpp \
  /home/xiaoming/wechat/include/server/model/group.hpp \
- /home/xiaoming/wechat/include/server/model/groupuser.hpp
+ /home/xiaoming/wechat/include/server/model/groupuser.hpp \
+ /home/xiaoming/wechat/include/server/redis/redis.hpp \
+ /usr/include/hiredis/hiredis.h /usr/include/hiredis/read.h \
+ /usr/include/x86_64-linux-gnu/sys/time.h /usr/include/hiredis/sds.h \
+ /usr/include/hiredis/alloc.h /usr/include/c++/15/thread \
+ /usr/include/c++/15/bits/std_thread.h \
+ /usr/include/c++/15/bits/this_thread_sleep.h

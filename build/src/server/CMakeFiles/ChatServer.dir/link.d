@@ -10,9 +10,11 @@
   CMakeFiles/ChatServer.dir/model/groupmodel.cpp.o \
   CMakeFiles/ChatServer.dir/model/offlinemessagemodel.cpp.o \
   CMakeFiles/ChatServer.dir/model/usermodel.cpp.o \
+  CMakeFiles/ChatServer.dir/redis/redis.cpp.o \
   /usr/local/lib/libmuduo_net.a \
   /usr/local/lib/libmuduo_base.a \
   /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/libmysqlclient.so \
+  /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/libhiredis.so \
   /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/libpthread.a \
   /usr/lib/gcc/x86_64-linux-gnu/15/libstdc++.so \
   /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/libm.so \
@@ -70,11 +72,15 @@ CMakeFiles/ChatServer.dir/model/offlinemessagemodel.cpp.o:
 
 CMakeFiles/ChatServer.dir/model/usermodel.cpp.o:
 
+CMakeFiles/ChatServer.dir/redis/redis.cpp.o:
+
 /usr/local/lib/libmuduo_net.a:
 
 /usr/local/lib/libmuduo_base.a:
 
 /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/libmysqlclient.so:
+
+/usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/libhiredis.so:
 
 /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/libpthread.a:
 
