@@ -31,6 +31,12 @@
 },
 {
   "directory": "/home/xiaoming/wechat/build/src/server",
+  "command": "/usr/bin/g++  -I/home/xiaoming/wechat/include -I/home/xiaoming/wechat/include/server -I/home/xiaoming/wechat/include/server/db -I/home/xiaoming/wechat/include/server/model -I/home/xiaoming/wechat/include/server/redis -I/home/xiaoming/wechat/thirdparty -g -g -o CMakeFiles/ChatServer.dir/model/friendrequestmodel.cpp.o -c /home/xiaoming/wechat/src/server/model/friendrequestmodel.cpp",
+  "file": "/home/xiaoming/wechat/src/server/model/friendrequestmodel.cpp",
+  "output": "src/server/CMakeFiles/ChatServer.dir/model/friendrequestmodel.cpp.o"
+},
+{
+  "directory": "/home/xiaoming/wechat/build/src/server",
   "command": "/usr/bin/g++  -I/home/xiaoming/wechat/include -I/home/xiaoming/wechat/include/server -I/home/xiaoming/wechat/include/server/db -I/home/xiaoming/wechat/include/server/model -I/home/xiaoming/wechat/include/server/redis -I/home/xiaoming/wechat/thirdparty -g -g -o CMakeFiles/ChatServer.dir/model/groupmodel.cpp.o -c /home/xiaoming/wechat/src/server/model/groupmodel.cpp",
   "file": "/home/xiaoming/wechat/src/server/model/groupmodel.cpp",
   "output": "src/server/CMakeFiles/ChatServer.dir/model/groupmodel.cpp.o"

@@ -40,6 +40,7 @@ bool Redis::connect()
 }
 bool Redis::publish(int channel, string message)
 {
+    lock_guard<mutex> lock(_write_mutex);
     redisReply *reply = (redisReply *)redisCommand(_publish_context, "PUBLISH %d %s", channel, message.c_str());
     if (reply == nullptr)
     {
@@ -51,6 +52,7 @@ bool Redis::publish(int channel, string message)
 }
 bool Redis::subscribe(int channel)
 {
+    lock_guard<mutex> lock(_write_mutex);
     if (REDIS_ERR == redisAppendCommand(this->_subscribe_context, "SUBSCRIBE %d", channel))
     {
         cerr << "subscribe command failed!" << endl;
@@ -70,6 +72,7 @@ bool Redis::subscribe(int channel)
 }
 bool Redis::unsubscribe(int channel)
 {
+    lock_guard<mutex> lock(_write_mutex);
     if (REDIS_ERR == redisAppendCommand(this->_subscribe_context, "UNSUBSCRIBE %d", channel))
     {
         cerr << "unsubscribe command failed!" << endl;

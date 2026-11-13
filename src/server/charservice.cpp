@@ -4,8 +4,19 @@
 #include "usermodel.hpp"
 #include "offlinemessagemodel.hpp"
 #include <vector>
+#include <ctime>
 using namespace std;
 using namespace placeholders;
+
+static string nowString()
+{
+    time_t t = time(nullptr);
+    struct tm tmv;
+    localtime_r(&t, &tmv);
+    char buf[32] = {0};
+    strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", &tmv);
+    return buf;
+}
 
 ChatService *ChatService::instance()
 {
@@ -23,6 +34,8 @@ ChatService::ChatService()
     _msgHandlerMap.emplace(GROUP_CHAT_MSG, std::bind(&ChatService::groupChat, this, _1, _2, _3));
     _msgHandlerMap.emplace(LOGINOUT_MSG, std::bind(&ChatService::loginout, this, _1, _2, _3));
     _msgHandlerMap.emplace(QUERY_HISTORY_MSG, std::bind(&ChatService::queryHistory, this, _1, _2, _3));
+    _msgHandlerMap.emplace(GET_FRIEND_REQ_MSG, std::bind(&ChatService::getFriendReq, this, _1, _2, _3));
+    _msgHandlerMap.emplace(HANDLE_FRIEND_REQ_MSG, std::bind(&ChatService::handleFriendReq, this, _1, _2, _3));
 
     if(_redis.connect())
     {
@@ -252,10 +265,99 @@ void ChatService::oneChat(const TcpConnectionPtr &conn, json &js, Timestamp time
 
 void ChatService::addFriend(const TcpConnectionPtr &conn, json &js, Timestamp time)
 {
-    int userid = js["id"];
-    int friendid = js["friendid"];
+    int userid = js.value("id", 0);
+    int friendid = js.value("friendid", 0);
+    string applyMsg = js.value("apply_msg", string());
 
-    _friendModel.insert(userid, friendid);
+    int errnoCode = 1;
+    if (userid > 0 && friendid > 0)
+    {
+        // 以前是直接互加，现在改成写申请，等对方同意
+        errnoCode = _friendRequestModel.create(userid, friendid, applyMsg);
+    }
+
+    json response;
+    response["msgid"] = ADD_FRIEND_MSG_ACK;
+    response["errno"] = errnoCode;
+    response["friendid"] = friendid;
+
+    switch (errnoCode)
+    {
+    case 0:  response["errmsg"] = "申请已发送"; break;
+    case 2:  response["errmsg"] = "不能添加自己为好友"; break;
+    case 3:  response["errmsg"] = "对方已经是你的好友"; break;
+    case 4:  response["errmsg"] = "已发送过申请，请等待对方处理"; break;
+    case 5:  response["errmsg"] = "用户不存在"; break;
+    default: response["errmsg"] = "申请失败"; break;
+    }
+    conn->send(response.dump());
+}
+
+void ChatService::getFriendReq(const TcpConnectionPtr &conn, json &js, Timestamp time)
+{
+    int userid = js.value("id", 0);
+
+    json response;
+    response["msgid"] = GET_FRIEND_REQ_MSG_ACK;
+
+    if (userid <= 0)
+    {
+        response["errno"] = 1;
+        response["errmsg"] = "参数错误";
+        conn->send(response.dump());
+        return;
+    }
+
+    response["errno"] = 0;
+    response["requests"] = _friendRequestModel.queryPending(userid);
+    conn->send(response.dump());
+}
+
+void ChatService::handleFriendReq(const TcpConnectionPtr &conn, json &js, Timestamp time)
+{
+    int userid = js.value("id", 0);
+    long long reqid = js.value("reqid", 0LL);
+    bool accept = js.value("accept", false);
+
+    int fromid = 0;
+    int errnoCode = 1;
+    if (userid > 0 && reqid > 0)
+    {
+        errnoCode = _friendRequestModel.handle((int)reqid, userid, accept, &fromid);
+    }
+
+    json response;
+    response["msgid"] = HANDLE_FRIEND_REQ_MSG_ACK;
+    response["errno"] = errnoCode;
+    response["reqid"] = reqid;
+    response["accept"] = accept;
+
+    switch (errnoCode)
+    {
+    case 0:  response["errmsg"] = accept ? "已添加为好友" : "已拒绝该申请"; break;
+    case 6:  response["errmsg"] = "申请不存在或已被处理"; break;
+    case 7:  response["errmsg"] = "无权处理该申请"; break;
+    default: response["errmsg"] = "处理失败"; break;
+    }
+    conn->send(response.dump());
+
+    // 同意成功后，以同意方的身份给申请人发一条普通聊天消息：
+    // 走 oneChat 的落库 + 在线转发 / 离线存储，申请人下次登录也能收到
+    if (errnoCode == 0 && accept && fromid > 0)
+    {
+        User acceptor = _userModel.query(userid);
+
+        json notice;
+        notice["msgid"] = ONE_CHAT_MSG;
+        notice["id"] = userid;
+        notice["name"] = acceptor.getName();
+        notice["to"] = fromid;
+        notice["type"] = 0;
+        notice["msg"] = "我已经同意了你的好友申请，现在开始聊天吧！";
+        notice["time"] = nowString();
+
+        oneChat(conn, notice, time);
+    }
 }
 void ChatService::createGroup(const TcpConnectionPtr &conn, json &js, Timestamp time)
 {
@@ -282,6 +384,18 @@ void ChatService::groupChat(const TcpConnectionPtr &conn, json &js, Timestamp ti
     int groupid = js["groupid"];
     int type = js.value("type", 0);
     string content = js.value("msg", string());
+
+    // 不是群成员不允许发群消息：落库和转发之前就拦掉
+    if (!_groupModel.isMember(userid, groupid))
+    {
+        json response;
+        response["msgid"] = GROUP_CHAT_MSG_ACK;
+        response["errno"] = 1;
+        response["errmsg"] = "你不在该群聊中";
+        response["groupid"] = groupid;
+        conn->send(response.dump());
+        return;
+    }
 
     // 群聊先落库，to_id 填 0
     _messageModel.insert(userid, 0, groupid, type, content);

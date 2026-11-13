@@ -8,6 +8,7 @@
 #include "offlinemessagemodel.hpp"
 #include "usermodel.hpp"
 #include "friendmodel.hpp"
+#include "friendrequestmodel.hpp"
 #include "groupmodel.hpp"
 #include "messagemodel.hpp"
 #include "redis.hpp"
@@ -28,6 +29,8 @@ public:
     void clientCloseException(const TcpConnectionPtr &conn);
     void oneChat(const TcpConnectionPtr &conn, json &js, Timestamp time);
     void addFriend(const TcpConnectionPtr &conn, json &js, Timestamp time);
+    void getFriendReq(const TcpConnectionPtr &conn, json &js, Timestamp time);
+    void handleFriendReq(const TcpConnectionPtr &conn, json &js, Timestamp time);
     void createGroup(const TcpConnectionPtr &conn, json &js, Timestamp time);
     void addGroup(const TcpConnectionPtr &conn, json &js, Timestamp time);
     void groupChat(const TcpConnectionPtr &conn, json &js, Timestamp time);
@@ -44,6 +47,7 @@ private:
     mutex _connMutex; 
     OfflineMsgModel _offlineMsgModel;
     FriendModel _friendModel;
+    FriendRequestModel _friendRequestModel;
     GroupModel _groupModel; 
     MessageModel _messageModel;
     Redis _redis;

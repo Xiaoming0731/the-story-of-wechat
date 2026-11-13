@@ -257,6 +257,30 @@ model/friendmodel.cpp.s:
 	cd /home/xiaoming/wechat/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/ChatServer.dir/build.make src/server/CMakeFiles/ChatServer.dir/model/friendmodel.cpp.s
 .PHONY : model/friendmodel.cpp.s
 
+model/friendrequestmodel.o: model/friendrequestmodel.cpp.o
+.PHONY : model/friendrequestmodel.o
+
+# target to build an object file
+model/friendrequestmodel.cpp.o:
+	cd /home/xiaoming/wechat/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/ChatServer.dir/build.make src/server/CMakeFiles/ChatServer.dir/model/friendrequestmodel.cpp.o
+.PHONY : model/friendrequestmodel.cpp.o
+
+model/friendrequestmodel.i: model/friendrequestmodel.cpp.i
+.PHONY : model/friendrequestmodel.i
+
+# target to preprocess a source file
+model/friendrequestmodel.cpp.i:
+	cd /home/xiaoming/wechat/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/ChatServer.dir/build.make src/server/CMakeFiles/ChatServer.dir/model/friendrequestmodel.cpp.i
+.PHONY : model/friendrequestmodel.cpp.i
+
+model/friendrequestmodel.s: model/friendrequestmodel.cpp.s
+.PHONY : model/friendrequestmodel.s
+
+# target to generate assembly for a file
+model/friendrequestmodel.cpp.s:
+	cd /home/xiaoming/wechat/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/ChatServer.dir/build.make src/server/CMakeFiles/ChatServer.dir/model/friendrequestmodel.cpp.s
+.PHONY : model/friendrequestmodel.cpp.s
+
 model/groupmodel.o: model/groupmodel.cpp.o
 .PHONY : model/groupmodel.o
 
@@ -402,6 +426,9 @@ help:
 	@echo "... model/friendmodel.o"
 	@echo "... model/friendmodel.i"
 	@echo "... model/friendmodel.s"
+	@echo "... model/friendrequestmodel.o"
+	@echo "... model/friendrequestmodel.i"
+	@echo "... model/friendrequestmodel.s"
 	@echo "... model/groupmodel.o"
 	@echo "... model/groupmodel.i"
 	@echo "... model/groupmodel.s"

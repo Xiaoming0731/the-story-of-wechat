@@ -316,6 +316,7 @@ src/server/CMakeFiles/ChatServer.dir/charservice.cpp.o: \
  /home/xiaoming/wechat/include/server/model/usermodel.hpp \
  /home/xiaoming/wechat/include/server/model/user.hpp \
  /home/xiaoming/wechat/include/server/model/friendmodel.hpp \
+ /home/xiaoming/wechat/include/server/model/friendrequestmodel.hpp \
  /home/xiaoming/wechat/include/server/model/groupmodel.hpp \
  /home/xiaoming/wechat/include/server/model/group.hpp \
  /home/xiaoming/wechat/include/server/model/groupuser.hpp \

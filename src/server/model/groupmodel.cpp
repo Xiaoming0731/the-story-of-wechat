@@ -33,6 +33,31 @@ void GroupModel::addGroup(int userid, int groupid, string role)
     }
 }
 
+bool GroupModel::isMember(int userid, int groupid)
+{
+    if (userid <= 0 || groupid <= 0)
+    {
+        return false;
+    }
+
+    char sql[1024] = {0};
+    snprintf(sql, sizeof(sql), "select 1 from groupuser where groupid=%d and userid=%d limit 1", groupid, userid);
+
+    MySQL mysql;
+    if (mysql.connect())
+    {
+        MYSQL_RES *res = mysql.query(sql);
+        if (res != nullptr)
+        {
+            bool exists = (mysql_fetch_row(res) != nullptr);
+            mysql_free_result(res);
+            return exists;
+        }
+    }
+    // 查询失败按"不在群里"处理
+    return false;
+}
+
 vector<Group> GroupModel::queryGroup(int userid)
 {
     char sql[1024] = {0};

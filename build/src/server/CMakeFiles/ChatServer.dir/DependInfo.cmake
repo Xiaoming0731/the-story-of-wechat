@@ -13,6 +13,7 @@ set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/xiaoming/wechat/src/server/db/db.cpp" "src/server/CMakeFiles/ChatServer.dir/db/db.cpp.o" "gcc" "src/server/CMakeFiles/ChatServer.dir/db/db.cpp.o.d"
   "/home/xiaoming/wechat/src/server/main.cpp" "src/server/CMakeFiles/ChatServer.dir/main.cpp.o" "gcc" "src/server/CMakeFiles/ChatServer.dir/main.cpp.o.d"
   "/home/xiaoming/wechat/src/server/model/friendmodel.cpp" "src/server/CMakeFiles/ChatServer.dir/model/friendmodel.cpp.o" "gcc" "src/server/CMakeFiles/ChatServer.dir/model/friendmodel.cpp.o.d"
+  "/home/xiaoming/wechat/src/server/model/friendrequestmodel.cpp" "src/server/CMakeFiles/ChatServer.dir/model/friendrequestmodel.cpp.o" "gcc" "src/server/CMakeFiles/ChatServer.dir/model/friendrequestmodel.cpp.o.d"
   "/home/xiaoming/wechat/src/server/model/groupmodel.cpp" "src/server/CMakeFiles/ChatServer.dir/model/groupmodel.cpp.o" "gcc" "src/server/CMakeFiles/ChatServer.dir/model/groupmodel.cpp.o.d"
   "/home/xiaoming/wechat/src/server/model/messagemodel.cpp" "src/server/CMakeFiles/ChatServer.dir/model/messagemodel.cpp.o" "gcc" "src/server/CMakeFiles/ChatServer.dir/model/messagemodel.cpp.o.d"
   "/home/xiaoming/wechat/src/server/model/offlinemessagemodel.cpp" "src/server/CMakeFiles/ChatServer.dir/model/offlinemessagemodel.cpp.o" "gcc" "src/server/CMakeFiles/ChatServer.dir/model/offlinemessagemodel.cpp.o.d"
