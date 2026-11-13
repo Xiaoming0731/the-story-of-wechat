@@ -294,15 +294,25 @@ void readTaskHandle(int clientfd)
 {
     for (;;)
     {
-        char buffer[1024] = {0};
-        int len = recv(clientfd, buffer, 1024, 0);
+        char buffer[4096] = {0};
+        int len = recv(clientfd, buffer, sizeof(buffer) - 1, 0);
         if (len == -1 || len == 0)
         {
             close(clientfd);
             exit(0);
         }
 
-        json js = json::parse(buffer);
+        json js;
+        try
+        {
+            js = json::parse(buffer);
+        }
+        catch (const exception &e)
+        {
+            cerr << "parse server message failed: " << e.what() << endl;
+            continue;
+        }
+
         int msgtype = js["msgid"];
 
         if (ONE_CHAT_MSG == msgtype)
@@ -314,6 +324,53 @@ void readTaskHandle(int clientfd)
         if (GROUP_CHAT_MSG == msgtype)
         {
             cout << "group[" << js["groupid"] << "] " << js["time"].get<string>() << " [" << js["id"] << "]" << js["name"].get<string>() << " said: " << js["msg"].get<string>() << endl;
+            continue;
+        }
+
+        // 单聊失败的应答（例如对方不是好友）
+        if (ONE_CHAT_MSG_ACK == msgtype)
+        {
+            cerr << "chat failed: " << js.value("errmsg", string()) << " (to " << js["to"] << ")" << endl;
+            continue;
+        }
+
+        if (GROUP_CHAT_MSG_ACK == msgtype)
+        {
+            cerr << "group chat failed: " << js.value("errmsg", string()) << " (group " << js["groupid"] << ")" << endl;
+            continue;
+        }
+
+        if (ADD_FRIEND_MSG_ACK == msgtype)
+        {
+            cout << "[add friend] errno=" << js["errno"] << " " << js.value("errmsg", string()) << endl;
+            continue;
+        }
+
+        if (GET_FRIEND_REQ_MSG_ACK == msgtype)
+        {
+            vector<string> vec = js["requests"];
+            if (vec.empty())
+            {
+                cout << "[friend requests] no pending request" << endl;
+            }
+            else
+            {
+                cout << "[friend requests] " << vec.size() << " pending:" << endl;
+                for (string &s : vec)
+                {
+                    json item = json::parse(s);
+                    cout << "  reqid=" << item["reqid"]
+                         << " from " << item["from_id"] << " " << item["from_name"].get<string>()
+                         << " [" << item["apply_msg"].get<string>() << "]"
+                         << " " << item["time"].get<string>() << endl;
+                }
+            }
+            continue;
+        }
+
+        if (HANDLE_FRIEND_REQ_MSG_ACK == msgtype)
+        {
+            cout << "[handle friend request] errno=" << js["errno"] << " " << js.value("errmsg", string()) << endl;
             continue;
         }
 
@@ -469,7 +526,9 @@ void mainMenu(int clientfd)
         cout << "3:create group" << endl;
         cout << "4:add group" << endl;
         cout << "5:group chat" << endl;
-        cout << "6:logout" << endl;
+        cout << "6:view friend requests" << endl;
+        cout << "7:handle friend request" << endl;
+        cout << "8:logout" << endl;
         cout << "=============================================" << endl;
         cout << "choice:";
 
@@ -619,6 +678,54 @@ void mainMenu(int clientfd)
         }
         break;
         case 6:
+        {
+            json js;
+            js["msgid"] = GET_FRIEND_REQ_MSG;
+            js["id"] = g_currentUser.getId();
+
+            string request = js.dump();
+            int len = send(clientfd, request.c_str(), strlen(request.c_str()) + 1, 0);
+            if (len == -1)
+            {
+                cerr << "send query friend request error:" << request << endl;
+            }
+        }
+        break;
+        case 7:
+        {
+            int reqid = 0;
+            cout << "please input reqid (see list from menu 6):" << endl;
+            if (!readInt(reqid))
+            {
+                break;
+            }
+
+            int accept = 0;
+            cout << "1:accept  0:reject" << endl;
+            if (!readInt(accept))
+            {
+                break;
+            }
+
+            json js;
+            js["msgid"] = HANDLE_FRIEND_REQ_MSG;
+            js["id"] = g_currentUser.getId();
+            js["reqid"] = reqid;
+            js["accept"] = (accept != 0);
+
+            string request = js.dump();
+            int len = send(clientfd, request.c_str(), strlen(request.c_str()) + 1, 0);
+            if (len == -1)
+            {
+                cerr << "send handle friend request error:" << request << endl;
+            }
+            else
+            {
+                cout << "handle friend request sent, relogin to refresh friend list!" << endl;
+            }
+        }
+        break;
+        case 8:
         {
             json js;
             js["msgid"] = LOGINOUT_MSG;
