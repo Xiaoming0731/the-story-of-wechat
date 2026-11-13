@@ -5,12 +5,16 @@ using namespace std;
 
 bool UserModel::insert(User &user)
 {
-    char sql[1024] = {0};
-    sprintf(sql, "insert into user(name,password,state) values('%s','%s','%s')", user.getName().c_str(), user.getPwd().c_str(), user.getState().c_str());
-
     MySQL mysql;
     if (mysql.connect())
     {
+        string name = mysql.escape(user.getName());
+        string pwd = mysql.escape(user.getPwd());
+
+        char sql[2048] = {0};
+        snprintf(sql, sizeof(sql), "insert into user(name,password,state) values('%s','%s','%s')",
+                 name.c_str(), pwd.c_str(), user.getState().c_str());
+
         if (mysql.update(sql))
         {
             user.setId(mysql_insert_id(mysql.getConnection()));

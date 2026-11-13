@@ -4,9 +4,9 @@
 void FriendModel::insert(int userid, int friendid)
 {
     char sql1[1024] = {0};
-    sprintf(sql1, "insert into friend(userid,friendid) values('%d','%d')", userid, friendid);
+    snprintf(sql1, sizeof(sql1), "insert ignore into friend(userid,friendid) values(%d,%d)", userid, friendid);
     char sql2[1024] = {0};
-    sprintf(sql2, "insert into friend(userid,friendid) values('%d','%d')", friendid, userid);
+    snprintf(sql2, sizeof(sql2), "insert ignore into friend(userid,friendid) values(%d,%d)", friendid, userid);
 
     MySQL mysql;
     if (mysql.connect())

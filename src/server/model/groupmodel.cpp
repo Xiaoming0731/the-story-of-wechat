@@ -3,12 +3,16 @@
 
 bool GroupModel::createGroup(Group &group)
 {
-    char sql[1024] = {0};
-    sprintf(sql, "insert into allgroup(groupname,groupdesc) values('%s','%s')", group.getName().c_str(), group.getDesc().c_str());
-
     MySQL mysql;
     if (mysql.connect())
     {
+        string name = mysql.escape(group.getName());
+        string desc = mysql.escape(group.getDesc());
+
+        char sql[2048] = {0};
+        snprintf(sql, sizeof(sql), "insert into allgroup(groupname,groupdesc) values('%s','%s')",
+                 name.c_str(), desc.c_str());
+
         if (mysql.update(sql))
         {
             group.setId(mysql_insert_id(mysql.getConnection()));

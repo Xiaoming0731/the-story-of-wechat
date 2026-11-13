@@ -1,5 +1,6 @@
 #include "db.h"
 #include <muduo/base/Logging.h>
+#include <vector>
 
 static string server = "127.0.0.1";
 static string user = "root";
@@ -24,7 +25,7 @@ bool MySQL::connect()
     MYSQL *p = mysql_real_connect(_conn, server.c_str(), user.c_str(), password.c_str(), dbname.c_str(), 3306, nullptr, 0);
     if (p != nullptr)
     {
-        mysql_query(_conn, "set name gbk");
+        mysql_query(_conn, "set names utf8mb4");
         LOG_INFO << "connect mysql success!";
     }
     else
@@ -59,4 +60,16 @@ MYSQL_RES *MySQL::query(string sql)
 
 MYSQL* MySQL::getConnection(){
     return _conn;
+}
+
+string MySQL::escape(const string &s)
+{
+    if (_conn == nullptr)
+    {
+        return s;
+    }
+
+    vector<char> buf(s.size() * 2 + 1);
+    unsigned long len = mysql_real_escape_string(_conn, buf.data(), s.c_str(), (unsigned long)s.size());
+    return string(buf.data(), len);
 }

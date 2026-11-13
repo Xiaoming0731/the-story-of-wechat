@@ -3,12 +3,15 @@
 
 void OfflineMsgModel::insert(int userid, string msg)
 {
-    char sql[1024] = {0};
-    sprintf(sql, "insert into offlinemessage(userid,message) values('%d','%s')", userid, msg.c_str());
-
     MySQL mysql;
     if (mysql.connect())
     {
+        string escaped = mysql.escape(msg);
+
+        char sql[4096] = {0};
+        snprintf(sql, sizeof(sql), "insert into offlinemessage(userid,message) values(%d,'%s')",
+                 userid, escaped.c_str());
+
         mysql.update(sql);
     }
 }
