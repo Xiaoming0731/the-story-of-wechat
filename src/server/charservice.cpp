@@ -22,6 +22,7 @@ ChatService::ChatService()
     _msgHandlerMap.emplace(ADD_GROUP_MSG, std::bind(&ChatService::addGroup, this, _1, _2, _3));
     _msgHandlerMap.emplace(GROUP_CHAT_MSG, std::bind(&ChatService::groupChat, this, _1, _2, _3));
     _msgHandlerMap.emplace(LOGINOUT_MSG, std::bind(&ChatService::loginout, this, _1, _2, _3));
+    _msgHandlerMap.emplace(QUERY_HISTORY_MSG, std::bind(&ChatService::queryHistory, this, _1, _2, _3));
 
     if(_redis.connect())
     {
@@ -208,6 +209,13 @@ void ChatService::clientCloseException(const TcpConnectionPtr &conn)
 void ChatService::oneChat(const TcpConnectionPtr &conn, json &js, Timestamp time)
 {
     int toid = js["to"];
+    int fromid = js["id"];
+    int type = js.value("type", 0);
+    string content = js.value("msg", string());
+
+    // 先落库再转发，保证即使转发失败消息也不会丢
+    _messageModel.insert(fromid, toid, 0, type, content);
+
     {
         lock_guard<mutex> lock(_connMutex);
         auto it = _userConnMap.find(toid);
@@ -256,6 +264,12 @@ void ChatService::groupChat(const TcpConnectionPtr &conn, json &js, Timestamp ti
 {
     int userid = js["id"];
     int groupid = js["groupid"];
+    int type = js.value("type", 0);
+    string content = js.value("msg", string());
+
+    // 群聊先落库，to_id 填 0
+    _messageModel.insert(userid, 0, groupid, type, content);
+
     vector<int> useridvec = _groupModel.queryGroupUsers(userid, groupid);
     lock_guard<mutex> lock(_connMutex);
     for (int id : useridvec)
@@ -317,6 +331,46 @@ void ChatService::handleRedisSubscribeMessage(int userid,string msg)
         return ;
     }
     _offlineMsgModel.insert(userid,msg);
+}
+
+void ChatService::queryHistory(const TcpConnectionPtr &conn, json &js, Timestamp time)
+{
+    int userid = js.value("id", 0);
+    int friendid = js.value("friendid", 0);
+    int groupid = js.value("groupid", 0);
+    long long beforeId = js.value("before_id", 0LL);
+    int limit = js.value("limit", 50);
+
+    if (limit <= 0)
+    {
+        limit = 50;
+    }
+    if (limit > 200)
+    {
+        limit = 200;
+    }
+
+    json response;
+    response["msgid"] = QUERY_HISTORY_MSG_ACK;
+
+    if (userid <= 0 || (groupid <= 0 && friendid <= 0))
+    {
+        response["errno"] = 1;
+        response["errmsg"] = "参数错误";
+        conn->send(response.dump());
+        return;
+    }
+
+    if (groupid > 0)
+    {
+        response["msgs"] = _messageModel.queryGroupHistory(groupid, beforeId, limit);
+    }
+    else
+    {
+        response["msgs"] = _messageModel.queryPrivateHistory(userid, friendid, beforeId, limit);
+    }
+    response["errno"] = 0;
+    conn->send(response.dump());
 }
 
 /*

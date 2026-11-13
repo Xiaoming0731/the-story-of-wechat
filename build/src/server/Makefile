@@ -281,6 +281,30 @@ model/groupmodel.cpp.s:
 	cd /home/xiaoming/wechat/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/ChatServer.dir/build.make src/server/CMakeFiles/ChatServer.dir/model/groupmodel.cpp.s
 .PHONY : model/groupmodel.cpp.s
 
+model/messagemodel.o: model/messagemodel.cpp.o
+.PHONY : model/messagemodel.o
+
+# target to build an object file
+model/messagemodel.cpp.o:
+	cd /home/xiaoming/wechat/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/ChatServer.dir/build.make src/server/CMakeFiles/ChatServer.dir/model/messagemodel.cpp.o
+.PHONY : model/messagemodel.cpp.o
+
+model/messagemodel.i: model/messagemodel.cpp.i
+.PHONY : model/messagemodel.i
+
+# target to preprocess a source file
+model/messagemodel.cpp.i:
+	cd /home/xiaoming/wechat/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/ChatServer.dir/build.make src/server/CMakeFiles/ChatServer.dir/model/messagemodel.cpp.i
+.PHONY : model/messagemodel.cpp.i
+
+model/messagemodel.s: model/messagemodel.cpp.s
+.PHONY : model/messagemodel.s
+
+# target to generate assembly for a file
+model/messagemodel.cpp.s:
+	cd /home/xiaoming/wechat/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/ChatServer.dir/build.make src/server/CMakeFiles/ChatServer.dir/model/messagemodel.cpp.s
+.PHONY : model/messagemodel.cpp.s
+
 model/offlinemessagemodel.o: model/offlinemessagemodel.cpp.o
 .PHONY : model/offlinemessagemodel.o
 
@@ -381,6 +405,9 @@ help:
 	@echo "... model/groupmodel.o"
 	@echo "... model/groupmodel.i"
 	@echo "... model/groupmodel.s"
+	@echo "... model/messagemodel.o"
+	@echo "... model/messagemodel.i"
+	@echo "... model/messagemodel.s"
 	@echo "... model/offlinemessagemodel.o"
 	@echo "... model/offlinemessagemodel.i"
 	@echo "... model/offlinemessagemodel.s"

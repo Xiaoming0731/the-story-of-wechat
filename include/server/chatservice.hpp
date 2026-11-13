@@ -9,6 +9,7 @@
 #include "usermodel.hpp"
 #include "friendmodel.hpp"
 #include "groupmodel.hpp"
+#include "messagemodel.hpp"
 #include "redis.hpp"
 using namespace std;
 using namespace muduo;
@@ -31,6 +32,7 @@ public:
     void addGroup(const TcpConnectionPtr &conn, json &js, Timestamp time);
     void groupChat(const TcpConnectionPtr &conn, json &js, Timestamp time);
     void loginout(const TcpConnectionPtr &conn, json &js, Timestamp time);
+    void queryHistory(const TcpConnectionPtr &conn, json &js, Timestamp time);
     void reset();
     void handleRedisSubscribeMessage(int user,string msg);
 
@@ -43,6 +45,7 @@ private:
     OfflineMsgModel _offlineMsgModel;
     FriendModel _friendModel;
     GroupModel _groupModel; 
+    MessageModel _messageModel;
     Redis _redis;
 };
 

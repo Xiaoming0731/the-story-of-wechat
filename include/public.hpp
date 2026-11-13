@@ -14,7 +14,10 @@ enum EnMsgType{
     GROUP_CHAT_MSG,
 
     LOGINOUT_MSG,
-    LOGINOUT_MSG_ACK
+    LOGINOUT_MSG_ACK,
+
+    QUERY_HISTORY_MSG = 12,
+    QUERY_HISTORY_MSG_ACK = 13
 };
 
 #endif

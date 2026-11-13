@@ -14,6 +14,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/ChatServer.dir/model/friendmodel.cpp.o.d"
   "CMakeFiles/ChatServer.dir/model/groupmodel.cpp.o"
   "CMakeFiles/ChatServer.dir/model/groupmodel.cpp.o.d"
+  "CMakeFiles/ChatServer.dir/model/messagemodel.cpp.o"
+  "CMakeFiles/ChatServer.dir/model/messagemodel.cpp.o.d"
   "CMakeFiles/ChatServer.dir/model/offlinemessagemodel.cpp.o"
   "CMakeFiles/ChatServer.dir/model/offlinemessagemodel.cpp.o.d"
   "CMakeFiles/ChatServer.dir/model/usermodel.cpp.o"
