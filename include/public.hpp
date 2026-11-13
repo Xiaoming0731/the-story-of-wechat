@@ -17,7 +17,9 @@ enum EnMsgType{
     LOGINOUT_MSG_ACK,
 
     QUERY_HISTORY_MSG = 12,
-    QUERY_HISTORY_MSG_ACK = 13
+    QUERY_HISTORY_MSG_ACK = 13,
+
+    ONE_CHAT_MSG_ACK = 14
 };
 
 #endif

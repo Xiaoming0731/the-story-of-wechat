@@ -213,6 +213,22 @@ void ChatService::oneChat(const TcpConnectionPtr &conn, json &js, Timestamp time
     int type = js.value("type", 0);
     string content = js.value("msg", string());
 
+    // 非好友不允许单聊：直接回错误，既不落库也不转发
+    if (!_friendModel.isFriend(fromid, toid))
+    {
+        json response;
+        response["msgid"] = ONE_CHAT_MSG_ACK;
+        response["errno"] = 1;
+        response["errmsg"] = "对方不是你的好友";
+        response["to"] = toid;
+        if (js.contains("seq"))
+        {
+            response["seq"] = js["seq"];
+        }
+        conn->send(response.dump());
+        return;
+    }
+
     // 先落库再转发，保证即使转发失败消息也不会丢
     _messageModel.insert(fromid, toid, 0, type, content);
 
