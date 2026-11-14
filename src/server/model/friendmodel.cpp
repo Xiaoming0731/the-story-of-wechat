@@ -45,7 +45,7 @@ bool FriendModel::isFriend(int userid, int friendid)
 vector<User> FriendModel::query(int userid)
 {
     char sql[1024] = {0};
-    sprintf(sql, "select a.id,a.name,a.state from user a join friend b on a.id=b.friendid where b.userid = %d", userid);
+    sprintf(sql, "select a.id,a.name,a.state,a.avatar from user a join friend b on a.id=b.friendid where b.userid = %d", userid);
 
     vector<User> vec;
     MySQL mysql;
@@ -61,6 +61,7 @@ vector<User> FriendModel::query(int userid)
                 user.setId(atoi(row[0]));
                 user.setName(row[1]);
                 user.setState(row[2]);
+                user.setAvatar(row[3] == nullptr ? "" : row[3]);
                 vec.push_back(user);
             }
             mysql_free_result(res);

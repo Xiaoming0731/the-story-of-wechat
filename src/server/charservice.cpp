@@ -106,6 +106,7 @@ void ChatService::login(const TcpConnectionPtr &conn, json &js, Timestamp time)
                 response["errno"] = 0;
                 response["id"] = user.getId();
                 response["name"] = user.getName();
+                response["avatar"] = user.getAvatar();
 
                 vector<string> vec = _offlineMsgModel.query(id);
                 if (!vec.empty())
@@ -124,6 +125,7 @@ void ChatService::login(const TcpConnectionPtr &conn, json &js, Timestamp time)
                         js["id"] = user.getId();
                         js["name"] = user.getName();
                         js["state"] = user.getState();
+                        js["avatar"] = user.getAvatar();
                         vec2.push_back(js.dump());
                     }
                     response["friends"] = vec2;

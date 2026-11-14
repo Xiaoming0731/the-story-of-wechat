@@ -853,6 +853,8 @@ src/server/CMakeFiles/ChatServer.dir/chatserver.cpp.o: /home/xiaoming/wechat/src
   /usr/lib/gcc/x86_64-linux-gnu/15/include/stdint.h \
   /usr/local/include/muduo/base/Atomic.h \
   /usr/local/include/muduo/base/CurrentThread.h \
+  /usr/local/include/muduo/base/LogStream.h \
+  /usr/local/include/muduo/base/Logging.h \
   /usr/local/include/muduo/base/Mutex.h \
   /usr/local/include/muduo/base/StringPiece.h \
   /usr/local/include/muduo/base/Timestamp.h \

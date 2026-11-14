@@ -43,6 +43,7 @@ User UserModel::query(int id)
                 user.setName(row[1]);
                 user.setPwd(row[2]);
                 user.setState(row[3]);
+                user.setAvatar(row[4] == nullptr ? "" : row[4]);
                 mysql_free_result(res);
                 return user;
             }
