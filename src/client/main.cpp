@@ -374,6 +374,33 @@ void readTaskHandle(int clientfd)
             continue;
         }
 
+        // 别人给你发好友申请时的实时提醒（待处理列表用菜单 6 查）
+        if (FRIEND_REQ_NOTIFY_MSG == msgtype)
+        {
+            cout << "[new friend request] from " << js["from_id"] << " " << js["from_name"].get<string>()
+                 << " [" << js.value("apply_msg", string()) << "]"
+                 << " " << js.value("time", string()) << endl;
+            continue;
+        }
+
+        if (CREATE_GROUP_MSG_ACK == msgtype)
+        {
+            cout << "[create group] errno=" << js["errno"] << " " << js.value("errmsg", string());
+            if (js.value("errno", 1) == 0)
+            {
+                cout << ", groupid=" << js["groupid"];
+            }
+            cout << endl;
+            continue;
+        }
+
+        if (ADD_GROUP_MSG_ACK == msgtype)
+        {
+            cout << "[add group] errno=" << js["errno"] << " " << js.value("errmsg", string())
+                 << " (group " << js["groupid"] << ")" << endl;
+            continue;
+        }
+
         if (LOGINOUT_MSG_ACK == msgtype)
         {
             return;   // 注销成功，结束接受消息的线程，socket 保留给下一次登录
@@ -618,7 +645,7 @@ void mainMenu(int clientfd)
             }
             else
             {
-                cout << "create group request sent, relogin to refresh group list!" << endl;
+                cout << "create group request sent, waiting server ack..." << endl;
             }
         }
         break;
@@ -644,7 +671,7 @@ void mainMenu(int clientfd)
             }
             else
             {
-                cout << "add group request sent, relogin to refresh group list!" << endl;
+                cout << "add group request sent, waiting server ack..." << endl;
             }
         }
         break;

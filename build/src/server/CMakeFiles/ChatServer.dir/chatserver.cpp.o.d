@@ -336,4 +336,6 @@ src/server/CMakeFiles/ChatServer.dir/chatserver.cpp.o: \
  /usr/include/x86_64-linux-gnu/sys/time.h /usr/include/hiredis/sds.h \
  /usr/include/hiredis/alloc.h /usr/include/c++/15/thread \
  /usr/include/c++/15/bits/std_thread.h \
- /usr/include/c++/15/bits/this_thread_sleep.h
+ /usr/include/c++/15/bits/this_thread_sleep.h \
+ /usr/local/include/muduo/base/Logging.h \
+ /usr/local/include/muduo/base/LogStream.h

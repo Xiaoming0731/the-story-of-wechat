@@ -291,6 +291,39 @@ void ChatService::addFriend(const TcpConnectionPtr &conn, json &js, Timestamp ti
     default: response["errmsg"] = "申请失败"; break;
     }
     conn->send(response.dump());
+
+    // 申请成功后主动提醒对方：本机在线直接推，异地在线走 redis。
+    // 不存离线消息，对方不在线时登录后查 friend_request 表一样能看到
+    if (errnoCode == 0)
+    {
+        User applicant = _userModel.query(userid);
+
+        json notify;
+        notify["msgid"] = FRIEND_REQ_NOTIFY_MSG;
+        notify["from_id"] = userid;
+        notify["from_name"] = applicant.getName();
+        notify["apply_msg"] = applyMsg;
+        notify["time"] = nowString();
+
+        bool pushed = false;
+        {
+            lock_guard<mutex> lock(_connMutex);
+            auto it = _userConnMap.find(friendid);
+            if (it != _userConnMap.end())
+            {
+                it->second->send(notify.dump());
+                pushed = true;
+            }
+        }
+        if (!pushed)
+        {
+            User target = _userModel.query(friendid);
+            if (target.getState() == "online")
+            {
+                _redis.publish(friendid, notify.dump());
+            }
+        }
+    }
 }
 
 void ChatService::getFriendReq(const TcpConnectionPtr &conn, json &js, Timestamp time)
@@ -365,18 +398,53 @@ void ChatService::createGroup(const TcpConnectionPtr &conn, json &js, Timestamp 
     string name = js["groupname"];
     string desc = js["groupdesc"];
 
+    json response;
+    response["msgid"] = CREATE_GROUP_MSG_ACK;
+    response["groupname"] = name;
+    response["groupdesc"] = desc;
+
     Group group(-1, name, desc);
     if (_groupModel.createGroup(group))
     {
         _groupModel.addGroup(userid, group.getId(), "creator");
+        response["errno"] = 0;
+        response["errmsg"] = "群创建成功";
+        response["groupid"] = group.getId();
     }
+    else
+    {
+        response["errno"] = 1;
+        response["errmsg"] = "群创建失败";
+        response["groupid"] = 0;
+    }
+    conn->send(response.dump());
 }
 
 void ChatService::addGroup(const TcpConnectionPtr &conn, json &js, Timestamp time)
 {
     int userid = js["id"];
     int groupid = js["groupid"];
-    _groupModel.addGroup(userid, groupid, "normal");
+
+    json response;
+    response["msgid"] = ADD_GROUP_MSG_ACK;
+    response["groupid"] = groupid;
+
+    if (!_groupModel.isGroupExist(groupid))
+    {
+        response["errno"] = 2;
+        response["errmsg"] = "群不存在";
+    }
+    else if (!_groupModel.addGroup(userid, groupid, "normal"))
+    {
+        response["errno"] = 1;
+        response["errmsg"] = "加群失败";
+    }
+    else
+    {
+        response["errno"] = 0;
+        response["errmsg"] = "已加入群聊";
+    }
+    conn->send(response.dump());
 }
 void ChatService::groupChat(const TcpConnectionPtr &conn, json &js, Timestamp time)
 {

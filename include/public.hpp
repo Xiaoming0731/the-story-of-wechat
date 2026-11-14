@@ -27,7 +27,13 @@ enum EnMsgType{
     HANDLE_FRIEND_REQ_MSG = 18,
     HANDLE_FRIEND_REQ_MSG_ACK = 19,
 
-    GROUP_CHAT_MSG_ACK = 20
+    GROUP_CHAT_MSG_ACK = 20,
+
+    // 有人给你发好友申请时，服务端主动推给你（不落库，待处理列表以 friend_request 表为准）
+    FRIEND_REQ_NOTIFY_MSG = 21,
+
+    CREATE_GROUP_MSG_ACK = 22,
+    ADD_GROUP_MSG_ACK = 23
 };
 
 #endif

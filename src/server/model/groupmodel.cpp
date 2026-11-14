@@ -21,16 +21,42 @@ bool GroupModel::createGroup(Group &group)
     }
     return false;
 }
-void GroupModel::addGroup(int userid, int groupid, string role)
+bool GroupModel::addGroup(int userid, int groupid, string role)
 {
     char sql[1024] = {0};
-    sprintf(sql, "insert into groupuser values(%d, %d, '%s')", groupid, userid, role.c_str());
+    // insert ignore：已经在群里时不算失败
+    snprintf(sql, sizeof(sql), "insert ignore into groupuser values(%d, %d, '%s')", groupid, userid, role.c_str());
 
     MySQL mysql;
     if (mysql.connect())
     {
-        mysql.update(sql);
+        return mysql.update(sql);
     }
+    return false;
+}
+
+bool GroupModel::isGroupExist(int groupid)
+{
+    if (groupid <= 0)
+    {
+        return false;
+    }
+
+    char sql[256] = {0};
+    snprintf(sql, sizeof(sql), "select 1 from allgroup where id=%d limit 1", groupid);
+
+    MySQL mysql;
+    if (mysql.connect())
+    {
+        MYSQL_RES *res = mysql.query(sql);
+        if (res != nullptr)
+        {
+            bool exists = (mysql_fetch_row(res) != nullptr);
+            mysql_free_result(res);
+            return exists;
+        }
+    }
+    return false;
 }
 
 bool GroupModel::isMember(int userid, int groupid)
