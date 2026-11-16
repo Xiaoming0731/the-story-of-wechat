@@ -83,7 +83,7 @@ vector<string> FriendRequestModel::queryPending(int userid)
 
     char sql[1024] = {0};
     snprintf(sql, sizeof(sql),
-             "select r.id,r.from_id,u.name,r.apply_msg,"
+             "select r.id,r.from_id,u.name,u.avatar,r.apply_msg,"
              "date_format(r.created_at,'%%Y-%%m-%%d %%H:%%i:%%s') "
              "from friend_request r join user u on u.id=r.from_id "
              "where r.to_id=%d and r.status=0 order by r.id desc",
@@ -102,8 +102,9 @@ vector<string> FriendRequestModel::queryPending(int userid)
                 item["reqid"] = atoll(row[0]);
                 item["from_id"] = atoi(row[1]);
                 item["from_name"] = row[2] ? row[2] : "";
-                item["apply_msg"] = row[3] ? row[3] : "";
-                item["time"] = row[4] ? row[4] : "";
+                item["avatar"] = row[3] ? row[3] : "";
+                item["apply_msg"] = row[4] ? row[4] : "";
+                item["time"] = row[5] ? row[5] : "";
                 vec.push_back(item.dump());
             }
             mysql_free_result(res);
