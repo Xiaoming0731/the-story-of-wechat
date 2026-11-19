@@ -13,6 +13,9 @@ public:
     bool isFriend(int userid, int friendid);
 
     vector<User> query(int userid);
+
+    // 更新用户对好友的备注（只改 userid→friendid 那行，对方备注不动）
+    bool updateRemark(int userid, int friendid, const string &remark);
 };
 
 #endif

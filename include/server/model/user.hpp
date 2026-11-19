@@ -19,12 +19,14 @@ public:
     void setPwd(string pwd){this->password=pwd;}
     void setState(string state){this->state=state;}
     void setAvatar(string avatar){this->avatar=avatar;}
+    void setRemark(string remark){this->remark=remark;}
 
     int getId(){return this->id;}
     string getName(){return this->name;}
     string getPwd(){return this->password;}
     string getState(){return this->state;}
     string getAvatar(){return this->avatar;}
+    string getRemark(){return this->remark;}
 
 private:
     int id;
@@ -32,6 +34,7 @@ private:
     string password;
     string state;
     string avatar;
+    string remark;
 };
 
 #endif

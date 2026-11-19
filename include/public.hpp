@@ -33,7 +33,10 @@ enum EnMsgType{
     FRIEND_REQ_NOTIFY_MSG = 21,
 
     CREATE_GROUP_MSG_ACK = 22,
-    ADD_GROUP_MSG_ACK = 23
+    ADD_GROUP_MSG_ACK = 23,
+
+    UPDATE_REMARK_MSG,     // =24
+    UPDATE_REMARK_MSG_ACK  // =25
 };
 
 #endif

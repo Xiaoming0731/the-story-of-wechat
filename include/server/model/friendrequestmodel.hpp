@@ -2,10 +2,12 @@
 #define FRIENDREQUESTMODEL_H
 
 #include <string>
+#include <utility>
 #include <vector>
 using namespace std;
 
-// create/handle 的返回值与协议 errno 一一对应
+// create 返回 pair：first=errno(0成功), second=reqid(仅成功时有效)
+// errno 说明：
 // 0 成功
 // 2 不能添加自己
 // 3 已经是好友
@@ -16,7 +18,7 @@ using namespace std;
 class FriendRequestModel
 {
 public:
-    int create(int fromid, int toid, const string &applyMsg);
+    pair<int, int> create(int fromid, int toid, const string &applyMsg);
 
     // 返回待处理申请的 JSON 字符串数组
     vector<string> queryPending(int userid);

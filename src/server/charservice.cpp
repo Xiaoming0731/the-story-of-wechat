@@ -36,6 +36,7 @@ ChatService::ChatService()
     _msgHandlerMap.emplace(QUERY_HISTORY_MSG, std::bind(&ChatService::queryHistory, this, _1, _2, _3));
     _msgHandlerMap.emplace(GET_FRIEND_REQ_MSG, std::bind(&ChatService::getFriendReq, this, _1, _2, _3));
     _msgHandlerMap.emplace(HANDLE_FRIEND_REQ_MSG, std::bind(&ChatService::handleFriendReq, this, _1, _2, _3));
+    _msgHandlerMap.emplace(UPDATE_REMARK_MSG, std::bind(&ChatService::updateRemark, this, _1, _2, _3));
 
     if(_redis.connect())
     {
@@ -126,6 +127,7 @@ void ChatService::login(const TcpConnectionPtr &conn, json &js, Timestamp time)
                         js["name"] = user.getName();
                         js["state"] = user.getState();
                         js["avatar"] = user.getAvatar();
+                        js["remark"] = user.getRemark();
                         vec2.push_back(js.dump());
                     }
                     response["friends"] = vec2;
@@ -271,12 +273,14 @@ void ChatService::addFriend(const TcpConnectionPtr &conn, json &js, Timestamp ti
     int friendid = js.value("friendid", 0);
     string applyMsg = js.value("apply_msg", string());
 
-    int errnoCode = 1;
+    pair<int, int> res{1, 0};
     if (userid > 0 && friendid > 0)
     {
         // 以前是直接互加，现在改成写申请，等对方同意
-        errnoCode = _friendRequestModel.create(userid, friendid, applyMsg);
+        res = _friendRequestModel.create(userid, friendid, applyMsg);
     }
+    int errnoCode = res.first;
+    int reqid = res.second;
 
     json response;
     response["msgid"] = ADD_FRIEND_MSG_ACK;
@@ -302,6 +306,7 @@ void ChatService::addFriend(const TcpConnectionPtr &conn, json &js, Timestamp ti
 
         json notify;
         notify["msgid"] = FRIEND_REQ_NOTIFY_MSG;
+        notify["reqid"] = reqid;
         notify["from_id"] = userid;
         notify["from_name"] = applicant.getName();
         notify["apply_msg"] = applyMsg;
@@ -374,6 +379,25 @@ void ChatService::handleFriendReq(const TcpConnectionPtr &conn, json &js, Timest
     case 7:  response["errmsg"] = "无权处理该申请"; break;
     default: response["errmsg"] = "处理失败"; break;
     }
+
+    // 同意成功时顺便把最新好友列表带回去，客户端省一次额外请求
+    if (errnoCode == 0 && accept)
+    {
+        vector<User> uservec = _friendModel.query(userid);
+        vector<string> vec;
+        for (User &u : uservec)
+        {
+            json js2;
+            js2["id"] = u.getId();
+            js2["name"] = u.getName();
+            js2["state"] = u.getState();
+            js2["avatar"] = u.getAvatar();
+            js2["remark"] = u.getRemark();
+            vec.push_back(js2.dump());
+        }
+        response["friends"] = vec;
+    }
+
     conn->send(response.dump());
 
     // 同意成功后，以同意方的身份给申请人发一条普通聊天消息：
@@ -448,6 +472,49 @@ void ChatService::addGroup(const TcpConnectionPtr &conn, json &js, Timestamp tim
     }
     conn->send(response.dump());
 }
+
+void ChatService::updateRemark(const TcpConnectionPtr &conn, json &js, Timestamp time)
+{
+    int userid = js["id"];
+    int friendid = js["friendid"];
+    string remark = js.value("remark", string());
+
+    json response;
+    response["msgid"] = UPDATE_REMARK_MSG_ACK;
+    response["friendid"] = friendid;
+
+    if (!_friendModel.isFriend(userid, friendid))
+    {
+        response["errno"] = 1;
+        response["errmsg"] = "不是好友";
+    }
+    else if (_friendModel.updateRemark(userid, friendid, remark))
+    {
+        response["errno"] = 0;
+        response["errmsg"] = "备注已更新";
+        // 成功时顺便回最新好友列表，客户端省一次刷新
+        vector<User> uservec = _friendModel.query(userid);
+        vector<string> vec;
+        for (User &u : uservec)
+        {
+            json js2;
+            js2["id"] = u.getId();
+            js2["name"] = u.getName();
+            js2["state"] = u.getState();
+            js2["avatar"] = u.getAvatar();
+            js2["remark"] = u.getRemark();
+            vec.push_back(js2.dump());
+        }
+        response["friends"] = vec;
+    }
+    else
+    {
+        response["errno"] = 2;
+        response["errmsg"] = "更新失败";
+    }
+    conn->send(response.dump());
+}
+
 void ChatService::groupChat(const TcpConnectionPtr &conn, json &js, Timestamp time)
 {
     int userid = js["id"];

@@ -4,9 +4,9 @@
 void FriendModel::insert(int userid, int friendid)
 {
     char sql1[1024] = {0};
-    snprintf(sql1, sizeof(sql1), "insert ignore into friend(userid,friendid) values(%d,%d)", userid, friendid);
+    snprintf(sql1, sizeof(sql1), "insert ignore into friend(userid,friendid,remark) values(%d,%d,'')", userid, friendid);
     char sql2[1024] = {0};
-    snprintf(sql2, sizeof(sql2), "insert ignore into friend(userid,friendid) values(%d,%d)", friendid, userid);
+    snprintf(sql2, sizeof(sql2), "insert ignore into friend(userid,friendid,remark) values(%d,%d,'')", friendid, userid);
 
     MySQL mysql;
     if (mysql.connect())
@@ -45,7 +45,7 @@ bool FriendModel::isFriend(int userid, int friendid)
 vector<User> FriendModel::query(int userid)
 {
     char sql[1024] = {0};
-    sprintf(sql, "select a.id,a.name,a.state,a.avatar from user a join friend b on a.id=b.friendid where b.userid = %d", userid);
+    sprintf(sql, "select a.id,a.name,a.state,a.avatar,b.remark from user a join friend b on a.id=b.friendid where b.userid = %d", userid);
 
     vector<User> vec;
     MySQL mysql;
@@ -62,6 +62,7 @@ vector<User> FriendModel::query(int userid)
                 user.setName(row[1]);
                 user.setState(row[2]);
                 user.setAvatar(row[3] == nullptr ? "" : row[3]);
+                user.setRemark(row[4] == nullptr ? "" : row[4]);
                 vec.push_back(user);
             }
             mysql_free_result(res);
@@ -69,4 +70,23 @@ vector<User> FriendModel::query(int userid)
         }
     }
     return vec;
+}
+
+bool FriendModel::updateRemark(int userid, int friendid, const string &remark)
+{
+    if (userid <= 0 || friendid <= 0 || userid == friendid)
+    {
+        return false;
+    }
+    char sql[1024] = {0};
+    snprintf(sql, sizeof(sql),
+             "update friend set remark='%s' where userid=%d and friendid=%d",
+             remark.c_str(), userid, friendid);
+
+    MySQL mysql;
+    if (mysql.connect())
+    {
+        return mysql.update(sql);
+    }
+    return false;
 }

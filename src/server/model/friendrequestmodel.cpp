@@ -5,21 +5,21 @@
 #include <cstdlib>
 using json = nlohmann::json;
 
-int FriendRequestModel::create(int fromid, int toid, const string &applyMsg)
+pair<int, int> FriendRequestModel::create(int fromid, int toid, const string &applyMsg)
 {
     if (fromid <= 0 || toid <= 0)
     {
-        return 5; // 参数非法，按"对方不存在"处理
+        return {5, 0}; // 参数非法，按"对方不存在"处理
     }
     if (fromid == toid)
     {
-        return 2;
+        return {2, 0};
     }
 
     MySQL mysql;
     if (!mysql.connect())
     {
-        return 5;
+        return {5, 0};
     }
 
     char sql[2048] = {0};
@@ -29,13 +29,13 @@ int FriendRequestModel::create(int fromid, int toid, const string &applyMsg)
     MYSQL_RES *res = mysql.query(sql);
     if (res == nullptr)
     {
-        return 5;
+        return {5, 0};
     }
     bool targetExists = (mysql_fetch_row(res) != nullptr);
     mysql_free_result(res);
     if (!targetExists)
     {
-        return 5;
+        return {5, 0};
     }
 
     // 已经是好友
@@ -43,13 +43,13 @@ int FriendRequestModel::create(int fromid, int toid, const string &applyMsg)
     res = mysql.query(sql);
     if (res == nullptr)
     {
-        return 5;
+        return {5, 0};
     }
     bool alreadyFriend = (mysql_fetch_row(res) != nullptr);
     mysql_free_result(res);
     if (alreadyFriend)
     {
-        return 3;
+        return {3, 0};
     }
 
     // 已有待处理申请
@@ -58,13 +58,13 @@ int FriendRequestModel::create(int fromid, int toid, const string &applyMsg)
     res = mysql.query(sql);
     if (res == nullptr)
     {
-        return 5;
+        return {5, 0};
     }
     bool pending = (mysql_fetch_row(res) != nullptr);
     mysql_free_result(res);
     if (pending)
     {
-        return 4;
+        return {4, 0};
     }
 
     // 写入申请；被拒绝过的那行靠唯一键重新激活
@@ -74,7 +74,28 @@ int FriendRequestModel::create(int fromid, int toid, const string &applyMsg)
                        "on duplicate key update status=0, apply_msg='" + escaped + "', "
                        "created_at=now(), handled_at=null";
 
-    return mysql.update(insertSql) ? 0 : 5;
+    if (!mysql.update(insertSql))
+    {
+        return {5, 0};
+    }
+
+    // 拿刚写入的 reqid（用 select 查，兼容 on duplicate key update 的场景）
+    snprintf(sql, sizeof(sql),
+             "select id from friend_request where from_id=%d and to_id=%d order by id desc limit 1",
+             fromid, toid);
+    res = mysql.query(sql);
+    int reqid = 0;
+    if (res != nullptr)
+    {
+        MYSQL_ROW row = mysql_fetch_row(res);
+        if (row != nullptr && row[0] != nullptr)
+        {
+            reqid = atoi(row[0]);
+        }
+        mysql_free_result(res);
+    }
+
+    return {0, reqid};
 }
 
 vector<string> FriendRequestModel::queryPending(int userid)
