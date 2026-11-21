@@ -109,11 +109,17 @@ void ChatService::login(const TcpConnectionPtr &conn, json &js, Timestamp time)
                 response["name"] = user.getName();
                 response["avatar"] = user.getAvatar();
 
-                vector<string> vec = _offlineMsgModel.query(id);
-                if (!vec.empty())
+                // 离线消息只存了 message 表的 id，这里统一从 message 表取内容再下发
+                vector<long long> offlineIds = _offlineMsgModel.query(id);
+                if (!offlineIds.empty())
                 {
-                    response["offlinemsg"] = vec;
-                    _offlineMsgModel.remove(id);
+                    vector<string> vec = _messageModel.queryFramesByIds(offlineIds);
+                    if (!vec.empty())
+                    {
+                        response["offlinemsg"] = vec;
+                    }
+                    // 无论内容是否还在，引用都要清掉，避免离线队列无限堆积
+                    _offlineMsgModel.remove(id, offlineIds.back());
                 }
 
                 vector<User> uservec = _friendModel.query(id);
@@ -247,7 +253,10 @@ void ChatService::oneChat(const TcpConnectionPtr &conn, json &js, Timestamp time
     }
 
     // 先落库再转发，保证即使转发失败消息也不会丢
-    _messageModel.insert(fromid, toid, 0, type, content);
+    long long mid = _messageModel.insert(fromid, toid, 0, type, content);
+
+    // 把落库 id 带进帧里：客户端可用它去重，离线队列也靠它引用
+    js["mid"] = mid;
 
     {
         lock_guard<mutex> lock(_connMutex);
@@ -264,7 +273,7 @@ void ChatService::oneChat(const TcpConnectionPtr &conn, json &js, Timestamp time
         _redis.publish(toid,js.dump());
         return ;
     }
-    _offlineMsgModel.insert(toid, js.dump());
+    _offlineMsgModel.insert(toid, mid);
 }
 
 void ChatService::addFriend(const TcpConnectionPtr &conn, json &js, Timestamp time)
@@ -535,7 +544,8 @@ void ChatService::groupChat(const TcpConnectionPtr &conn, json &js, Timestamp ti
     }
 
     // 群聊先落库，to_id 填 0
-    _messageModel.insert(userid, 0, groupid, type, content);
+    long long mid = _messageModel.insert(userid, 0, groupid, type, content);
+    js["mid"] = mid;
 
     vector<int> useridvec = _groupModel.queryGroupUsers(userid, groupid);
     lock_guard<mutex> lock(_connMutex);
@@ -555,7 +565,7 @@ void ChatService::groupChat(const TcpConnectionPtr &conn, json &js, Timestamp ti
             }
             else 
             {
-                _offlineMsgModel.insert(id,js.dump());
+                _offlineMsgModel.insert(id, mid);
             }
             
         }
@@ -590,6 +600,8 @@ void ChatService::loginout(const TcpConnectionPtr &conn, json &js, Timestamp tim
 void ChatService::handleRedisSubscribeMessage(int userid,string msg)
 {
     json js=json::parse(msg.c_str());
+    // 帧里带的是 message 表 id，离线队列只存这个引用
+    long long mid = js.value("mid", 0LL);
     lock_guard<mutex> lock(_connMutex);
     auto it=_userConnMap.find(userid);
     if(it!=_userConnMap.end())
@@ -597,7 +609,7 @@ void ChatService::handleRedisSubscribeMessage(int userid,string msg)
         it->second->send(js.dump());
         return ;
     }
-    _offlineMsgModel.insert(userid,msg);
+    _offlineMsgModel.insert(userid, mid);
 }
 
 void ChatService::queryHistory(const TcpConnectionPtr &conn, json &js, Timestamp time)

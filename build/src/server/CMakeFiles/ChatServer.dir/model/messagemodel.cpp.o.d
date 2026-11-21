@@ -134,8 +134,9 @@ src/server/CMakeFiles/ChatServer.dir/model/messagemodel.cpp.o: \
  /usr/include/mysql/client_plugin.h /usr/include/c++/15/stdlib.h \
  /usr/include/mysql/plugin_auth_common.h \
  /usr/include/mysql/mysql_version.h /usr/include/mysql/mysql_time.h \
- /usr/include/mysql/errmsg.h /home/xiaoming/wechat/thirdparty/json.hpp \
- /usr/include/c++/15/algorithm /usr/include/c++/15/bits/stl_algo.h \
+ /usr/include/mysql/errmsg.h /home/xiaoming/wechat/include/public.hpp \
+ /home/xiaoming/wechat/thirdparty/json.hpp /usr/include/c++/15/algorithm \
+ /usr/include/c++/15/bits/stl_algo.h \
  /usr/include/c++/15/bits/algorithmfwd.h \
  /usr/include/c++/15/bits/stl_heap.h \
  /usr/include/c++/15/bits/uniform_int_dist.h \

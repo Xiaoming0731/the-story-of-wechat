@@ -1,24 +1,18 @@
 #include "offlinemessagemodel.hpp"
 #include "db.h"
+#include <cstdio>
+#include <cstdlib>
 
-void OfflineMsgModel::insert(int userid, string msg)
+void OfflineMsgModel::insert(int userid, long long mid)
 {
-    MySQL mysql;
-    if (mysql.connect())
+    if (userid <= 0 || mid <= 0)
     {
-        string escaped = mysql.escape(msg);
-
-        char sql[4096] = {0};
-        snprintf(sql, sizeof(sql), "insert into offlinemessage(userid,message) values(%d,'%s')",
-                 userid, escaped.c_str());
-
-        mysql.update(sql);
+        return;
     }
-}
-void OfflineMsgModel::remove(int userid)
-{
-    char sql[1024] = {0};
-    sprintf(sql, "delete from offlinemessage where userid=%d", userid);
+
+    char sql[256] = {0};
+    snprintf(sql, sizeof(sql), "insert into offlinemessage(userid,mid) values(%d,%lld)",
+             userid, mid);
 
     MySQL mysql;
     if (mysql.connect())
@@ -26,12 +20,15 @@ void OfflineMsgModel::remove(int userid)
         mysql.update(sql);
     }
 }
-vector<string> OfflineMsgModel::query(int userid)
-{
-    char sql[1024] = {0};
-    sprintf(sql, "select message from offlinemessage where userid = %d", userid);
 
-    vector<string> vec;
+vector<long long> OfflineMsgModel::query(int userid)
+{
+    vector<long long> vec;
+
+    char sql[256] = {0};
+    snprintf(sql, sizeof(sql), "select mid from offlinemessage where userid=%d order by mid asc",
+             userid);
+
     MySQL mysql;
     if (mysql.connect())
     {
@@ -41,11 +38,28 @@ vector<string> OfflineMsgModel::query(int userid)
             MYSQL_ROW row;
             while ((row = mysql_fetch_row(res)) != nullptr)
             {
-                vec.push_back(row[0]);
+                vec.push_back(atoll(row[0]));
             }
             mysql_free_result(res);
-            return vec;
         }
     }
     return vec;
+}
+
+void OfflineMsgModel::remove(int userid, long long maxMid)
+{
+    if (userid <= 0 || maxMid <= 0)
+    {
+        return;
+    }
+
+    char sql[256] = {0};
+    snprintf(sql, sizeof(sql), "delete from offlinemessage where userid=%d and mid<=%lld",
+             userid, maxMid);
+
+    MySQL mysql;
+    if (mysql.connect())
+    {
+        mysql.update(sql);
+    }
 }
