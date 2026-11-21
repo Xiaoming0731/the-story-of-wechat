@@ -409,6 +409,48 @@ void ChatService::handleFriendReq(const TcpConnectionPtr &conn, json &js, Timest
 
     conn->send(response.dump());
 
+    // 同意成功后，申请人那边的好友列表也变了：主动推一份最新列表过去。
+    // 不推的话申请人仍认为双方不是好友，点开会话也无法发送消息。
+    if (errnoCode == 0 && accept && fromid > 0)
+    {
+        json notify;
+        notify["msgid"] = FRIEND_LIST_NOTIFY_MSG;
+        notify["friend_id"] = userid;   // 新增的好友
+
+        vector<User> uservec = _friendModel.query(fromid);
+        vector<string> vec;
+        for (User &u : uservec)
+        {
+            json item;
+            item["id"] = u.getId();
+            item["name"] = u.getName();
+            item["state"] = u.getState();
+            item["avatar"] = u.getAvatar();
+            item["remark"] = u.getRemark();
+            vec.push_back(item.dump());
+        }
+        notify["friends"] = vec;
+
+        bool pushed = false;
+        {
+            lock_guard<mutex> lock(_connMutex);
+            auto it = _userConnMap.find(fromid);
+            if (it != _userConnMap.end())
+            {
+                it->second->send(notify.dump());
+                pushed = true;
+            }
+        }
+        if (!pushed)
+        {
+            User target = _userModel.query(fromid);
+            if (target.getState() == "online")
+            {
+                _redis.publish(fromid, notify.dump());
+            }
+        }
+    }
+
     // 同意成功后，以同意方的身份给申请人发一条普通聊天消息：
     // 走 oneChat 的落库 + 在线转发 / 离线存储，申请人下次登录也能收到
     if (errnoCode == 0 && accept && fromid > 0)
@@ -632,10 +674,19 @@ void ChatService::queryHistory(const TcpConnectionPtr &conn, json &js, Timestamp
     json response;
     response["msgid"] = QUERY_HISTORY_MSG_ACK;
 
-    if (userid <= 0 || (groupid <= 0 && friendid <= 0))
+    if (userid <= 0)
     {
         response["errno"] = 1;
         response["errmsg"] = "参数错误";
+        conn->send(response.dump());
+        return;
+    }
+
+    // friendid 和 groupid 都为 0：查询会话摘要（登录后恢复会话列表用）
+    if (groupid <= 0 && friendid <= 0)
+    {
+        response["msgs"] = _messageModel.querySessions(userid, limit);
+        response["errno"] = 0;
         conn->send(response.dump());
         return;
     }

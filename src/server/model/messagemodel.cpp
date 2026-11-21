@@ -171,3 +171,57 @@ vector<string> MessageModel::queryFramesByIds(const vector<long long> &ids)
 
     return vec;
 }
+
+vector<string> MessageModel::querySessions(int userid, int limit)
+{
+    vector<string> vec;
+    if (userid <= 0)
+    {
+        return vec;
+    }
+    if (limit <= 0)
+    {
+        limit = 50;
+    }
+    if (limit > 200)
+    {
+        limit = 200;
+    }
+
+    // 每个好友只看最后一条：先按"对方 id"分组取 max(id)，再回表取内容
+    char sql[2048] = {0};
+    snprintf(sql, sizeof(sql),
+             "select m.id,m.content,m.type,"
+             "date_format(m.created_at,'%%Y-%%m-%%d %%H:%%i:%%s'),"
+             "if(m.from_id=%d,m.to_id,m.from_id),u.name "
+             "from message m "
+             "join user u on u.id=if(m.from_id=%d,m.to_id,m.from_id) "
+             "where m.group_id=0 and m.id in ("
+             "select max(id) from message where group_id=0 and (from_id=%d or to_id=%d) "
+             "group by if(from_id=%d,to_id,from_id)) "
+             "order by m.id desc limit %d",
+             userid, userid, userid, userid, userid, limit);
+
+    MySQL mysql;
+    if (mysql.connect())
+    {
+        MYSQL_RES *res = mysql.query(sql);
+        if (res != nullptr)
+        {
+            MYSQL_ROW row;
+            while ((row = mysql_fetch_row(res)) != nullptr)
+            {
+                json item;
+                item["mid"] = atoll(row[0]);
+                item["msg"] = row[1] ? row[1] : "";
+                item["type"] = atoi(row[2]);
+                item["time"] = row[3] ? row[3] : "";
+                item["id"] = atoi(row[4]);   // 会话对应的好友 id
+                item["name"] = row[5] ? row[5] : "";
+                vec.push_back(item.dump());
+            }
+            mysql_free_result(res);
+        }
+    }
+    return vec;
+}

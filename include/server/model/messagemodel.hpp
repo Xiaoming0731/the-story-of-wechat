@@ -21,6 +21,9 @@ public:
 
     // 按消息 id 批量取消息，拼成可直接下发的帧（离线消息补发用）
     vector<string> queryFramesByIds(const vector<long long> &ids);
+
+    // 会话摘要：每个聊过天的好友只取最后一条消息，按最新在前（登录后恢复会话列表用）
+    vector<string> querySessions(int userid, int limit);
 };
 
 #endif

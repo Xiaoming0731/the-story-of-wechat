@@ -2238,6 +2238,7 @@ src/server/CMakeFiles/ChatServer.dir/model/groupmodel.cpp.o: /home/xiaoming/wech
   /usr/lib/gcc/x86_64-linux-gnu/15/include/stdint.h
 
 src/server/CMakeFiles/ChatServer.dir/model/messagemodel.cpp.o: /home/xiaoming/wechat/src/server/model/messagemodel.cpp \
+  /home/xiaoming/wechat/include/public.hpp \
   /home/xiaoming/wechat/include/server/db/db.h \
   /home/xiaoming/wechat/include/server/model/messagemodel.hpp \
   /home/xiaoming/wechat/thirdparty/json.hpp \

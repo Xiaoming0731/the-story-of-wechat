@@ -36,7 +36,10 @@ enum EnMsgType{
     ADD_GROUP_MSG_ACK = 23,
 
     UPDATE_REMARK_MSG,     // =24
-    UPDATE_REMARK_MSG_ACK  // =25
+    UPDATE_REMARK_MSG_ACK, // =25
+
+    // 好友申请被同意后，服务端主动推给申请人：你的好友列表变了
+    FRIEND_LIST_NOTIFY_MSG // =26
 };
 
 #endif
