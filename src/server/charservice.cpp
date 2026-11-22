@@ -18,6 +18,36 @@ static string nowString()
     return buf;
 }
 
+// 把某个用户的群列表序列化成帧字符串数组：登录、建群、加群、改备注回包共用
+static vector<string> buildGroupFrames(GroupModel &groupModel, int userid)
+{
+    vector<string> vec;
+    vector<Group> groupvec = groupModel.queryGroup(userid);
+    for (Group &group : groupvec)
+    {
+        json js;
+        js["id"] = group.getId();
+        js["groupname"] = group.getName();
+        js["groupdesc"] = group.getDesc();
+        js["remark"] = group.getRemark();
+
+        vector<string> users;
+        for (GroupUser &user : group.getUsers())
+        {
+            json ju;
+            ju["id"] = user.getId();
+            ju["name"] = user.getName();
+            ju["state"] = user.getState();
+            ju["role"] = user.getRole();
+            users.push_back(ju.dump());
+        }
+        js["users"] = users;
+
+        vec.push_back(js.dump());
+    }
+    return vec;
+}
+
 ChatService *ChatService::instance()
 {
     static ChatService service;
@@ -139,31 +169,10 @@ void ChatService::login(const TcpConnectionPtr &conn, json &js, Timestamp time)
                     response["friends"] = vec2;
                 }
 
-                vector<Group> groupvec = _groupModel.queryGroup(id);
-                if (!groupvec.empty())
+                // groups 里带 remark：每个用户看到的群备注可以不同
+                vector<string> vec3 = buildGroupFrames(_groupModel, id);
+                if (!vec3.empty())
                 {
-                    vector<string> vec3;
-                    for (Group &group : groupvec)
-                    {
-                        json js;
-                        js["id"] = group.getId();
-                        js["groupname"] = group.getName();
-                        js["groupdesc"] = group.getDesc();
-
-                        vector<string> vec2;
-                        for (GroupUser &user : group.getUsers())
-                        {
-                            json js1;
-                            js1["id"] = user.getId();
-                            js1["name"] = user.getName();
-                            js1["state"] = user.getState();
-                            js1["role"] = user.getRole();
-                            vec2.push_back(js1.dump());
-                        }
-                        js["users"] = vec2;
-
-                        vec3.push_back(js.dump());
-                    }
                     response["groups"] = vec3;
                 }
                 conn->send(response.dump());
@@ -487,6 +496,8 @@ void ChatService::createGroup(const TcpConnectionPtr &conn, json &js, Timestamp 
         response["errno"] = 0;
         response["errmsg"] = "群创建成功";
         response["groupid"] = group.getId();
+        // 顺便回最新群列表，客户端不用再单独拉一次
+        response["groups"] = buildGroupFrames(_groupModel, userid);
     }
     else
     {
@@ -520,15 +531,47 @@ void ChatService::addGroup(const TcpConnectionPtr &conn, json &js, Timestamp tim
     {
         response["errno"] = 0;
         response["errmsg"] = "已加入群聊";
+        // 加群成功后同步最新群列表
+        response["groups"] = buildGroupFrames(_groupModel, userid);
     }
     conn->send(response.dump());
 }
 
 void ChatService::updateRemark(const TcpConnectionPtr &conn, json &js, Timestamp time)
 {
-    int userid = js["id"];
-    int friendid = js["friendid"];
+    int userid = js.value("id", 0);
+    int groupid = js.value("groupid", 0);
     string remark = js.value("remark", string());
+
+    // 群备注：复用 UPDATE_REMARK_MSG，只把目标从 friendid 换成 groupid
+    if (groupid > 0)
+    {
+        json response;
+        response["msgid"] = UPDATE_REMARK_MSG_ACK;
+        response["groupid"] = groupid;
+
+        if (!_groupModel.isMember(userid, groupid))
+        {
+            response["errno"] = 1;
+            response["errmsg"] = "你不在该群聊中";
+        }
+        else if (_groupModel.updateGroupRemark(userid, groupid, remark))
+        {
+            response["errno"] = 0;
+            response["errmsg"] = "群备注已更新";
+            // 成功时顺便回最新群列表
+            response["groups"] = buildGroupFrames(_groupModel, userid);
+        }
+        else
+        {
+            response["errno"] = 2;
+            response["errmsg"] = "更新失败";
+        }
+        conn->send(response.dump());
+        return;
+    }
+
+    int friendid = js.value("friendid", 0);
 
     json response;
     response["msgid"] = UPDATE_REMARK_MSG_ACK;

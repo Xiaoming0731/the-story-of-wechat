@@ -17,6 +17,8 @@ public:
     bool isMember(int userid,int groupid);
     // 判断群是否存在
     bool isGroupExist(int groupid);
+    // 更新用户对群的备注（只影响该用户自己的视图）
+    bool updateGroupRemark(int userid,int groupid,const string &remark);
     vector<Group> queryGroup(int userid);
     vector<int> queryGroupUsers(int userid,int groupid);
 };

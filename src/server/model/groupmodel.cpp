@@ -25,7 +25,8 @@ bool GroupModel::addGroup(int userid, int groupid, string role)
 {
     char sql[1024] = {0};
     // insert ignore：已经在群里时不算失败
-    snprintf(sql, sizeof(sql), "insert ignore into groupuser values(%d, %d, '%s')", groupid, userid, role.c_str());
+    // 显式写列名：groupuser 上还有 remark 列，依赖位置插入以后容易错位
+    snprintf(sql, sizeof(sql), "insert ignore into groupuser(groupid, userid, grouprole) values(%d, %d, '%s')", groupid, userid, role.c_str());
 
     MySQL mysql;
     if (mysql.connect())
@@ -84,10 +85,31 @@ bool GroupModel::isMember(int userid, int groupid)
     return false;
 }
 
+bool GroupModel::updateGroupRemark(int userid, int groupid, const string &remark)
+{
+    if (userid <= 0 || groupid <= 0)
+    {
+        return false;
+    }
+
+    MySQL mysql;
+    if (mysql.connect())
+    {
+        string escaped = mysql.escape(remark);
+        char sql[1024] = {0};
+        snprintf(sql, sizeof(sql),
+                 "update groupuser set remark='%s' where userid=%d and groupid=%d",
+                 escaped.c_str(), userid, groupid);
+        return mysql.update(sql);
+    }
+    return false;
+}
+
 vector<Group> GroupModel::queryGroup(int userid)
 {
     char sql[1024] = {0};
-    sprintf(sql, "select a.id,a.groupname,a.groupdesc from allgroup a inner join groupuser b on a.id=b.groupid where b.userid=%d", userid);
+    // b.remark 是"当前用户对这个群"的备注，所以只能按 b.userid 关联
+    sprintf(sql, "select a.id,a.groupname,a.groupdesc,b.remark from allgroup a inner join groupuser b on a.id=b.groupid where b.userid=%d", userid);
 
     vector<Group> groupvec;
     MySQL mysql;
@@ -103,6 +125,7 @@ vector<Group> GroupModel::queryGroup(int userid)
                 group.setId(atoi(row[0]));
                 group.setName(row[1]);
                 group.setDesc(row[2]);
+                group.setRemark(row[3] == nullptr ? "" : row[3]);
                 groupvec.push_back(group);
             }
             mysql_free_result(res);
