@@ -188,19 +188,35 @@ vector<string> MessageModel::querySessions(int userid, int limit)
         limit = 200;
     }
 
-    // 每个好友只看最后一条：先按"对方 id"分组取 max(id)，再回表取内容
-    char sql[2048] = {0};
+    // 每个会话(好友或群)只看最后一条：单聊按对方分组取 max(id)，群聊按 group_id 分组取 max(id)
+    char sql[4096] = {0};
     snprintf(sql, sizeof(sql),
-             "select m.id,m.content,m.type,"
-             "date_format(m.created_at,'%%Y-%%m-%%d %%H:%%i:%%s'),"
-             "if(m.from_id=%d,m.to_id,m.from_id),u.name "
+             "select * from ("
+             "("
+             "select m.id as mid,m.content as msg,m.type,"
+             "date_format(m.created_at,'%%Y-%%m-%%d %%H:%%i:%%s') as time,"
+             "if(m.from_id=%d,m.to_id,m.from_id) as conv_id,"
+             "u.name as conv_name,0 as groupid "
              "from message m "
              "join user u on u.id=if(m.from_id=%d,m.to_id,m.from_id) "
              "where m.group_id=0 and m.id in ("
              "select max(id) from message where group_id=0 and (from_id=%d or to_id=%d) "
-             "group by if(from_id=%d,to_id,from_id)) "
-             "order by m.id desc limit %d",
-             userid, userid, userid, userid, userid, limit);
+             "group by if(from_id=%d,to_id,from_id))"
+             ")"
+             " union all "
+             "("
+             "select m.id as mid,m.content as msg,m.type,"
+             "date_format(m.created_at,'%%Y-%%m-%%d %%H:%%i:%%s') as time,"
+             "m.group_id as conv_id,g.groupname as conv_name,m.group_id as groupid "
+             "from message m "
+             "join allgroup g on g.id=m.group_id "
+             "where m.group_id>0 and m.id in ("
+             "select max(id) from message "
+             "where group_id in (select groupid from groupuser where userid=%d) "
+             "group by group_id)"
+             ")"
+             ") t order by mid desc limit %d",
+             userid, userid, userid, userid, userid, userid, limit);
 
     MySQL mysql;
     if (mysql.connect())
@@ -216,8 +232,9 @@ vector<string> MessageModel::querySessions(int userid, int limit)
                 item["msg"] = row[1] ? row[1] : "";
                 item["type"] = atoi(row[2]);
                 item["time"] = row[3] ? row[3] : "";
-                item["id"] = atoi(row[4]);   // 会话对应的好友 id
+                item["id"] = atoi(row[4]);       // 会话 id：单聊为好友 id，群聊为 group_id
                 item["name"] = row[5] ? row[5] : "";
+                item["groupid"] = atoi(row[6]);   // 单聊固定 0，群聊为 group_id
                 vec.push_back(item.dump());
             }
             mysql_free_result(res);
