@@ -83,6 +83,7 @@ int main(int argc, char **argv)
         cout << "1:login" << endl;
         cout << "2:register" << endl;
         cout << "3:quit" << endl;
+        cout << "4:change password" << endl;
         cout << "===============================" << endl;
         cout << "choice:";
         int choice = 0;
@@ -239,6 +240,51 @@ int main(int argc, char **argv)
             close(clientfd);
             exit(0);
         }
+        case 4:
+        {
+            int id = 0;
+            char pwd[50] = {0};
+            cout << "please input userid:" << endl;
+            cin >> id;
+            cin.get();
+            cout << "please input new password:" << endl;
+            cin.getline(pwd, 50);
+
+            char confirm_pwd[50] = {0};
+            cout << "please input new password again (confirm):" << endl;
+            cin.getline(confirm_pwd, 50);
+
+            json js;
+            js["msgid"] = CHANGE_PASS_MSG;
+            js["id"] = id;
+            js["password"] = pwd;
+            js["confirm_password"] = confirm_pwd;
+            string request = js.dump();
+
+            int len = send(clientfd, request.c_str(), strlen(request.c_str()) + 1, 0);
+            if (len == -1)
+            {
+                cerr << "send change password error!" << endl;
+            }
+            else
+            {
+                char buffer[1024] = {0};
+                len = recv(clientfd, buffer, 1024, 0);
+                if (len != -1)
+                {
+                    json responsejs = json::parse(buffer);
+                    if (responsejs["errno"] == 0)
+                    {
+                        cout << "change password success!" << endl;
+                    }
+                    else
+                    {
+                        cerr << "change password failed: " << responsejs.value("errmsg", string()) << endl;
+                    }
+                }
+            }
+        }
+        break;
         default:
         {
             cerr << "invalid input!" << endl;

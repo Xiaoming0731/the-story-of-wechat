@@ -1,0 +1,10 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/xiaoming/wechat/cmake_install.cmake",
+		"/home/xiaoming/wechat/src/cmake_install.cmake",
+		"/home/xiaoming/wechat/src/server/cmake_install.cmake",
+		"/home/xiaoming/wechat/src/client/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

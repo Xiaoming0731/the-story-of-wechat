@@ -39,7 +39,11 @@ enum EnMsgType{
     UPDATE_REMARK_MSG_ACK, // =25
 
     // 好友申请被同意后，服务端主动推给申请人：你的好友列表变了
-    FRIEND_LIST_NOTIFY_MSG // =26
+    FRIEND_LIST_NOTIFY_MSG, // =26
+
+    // 忘记密码/重置密码
+    CHANGE_PASS_MSG,        // =27
+    CHANGE_PASS_MSG_ACK     // =28
 };
 
 #endif

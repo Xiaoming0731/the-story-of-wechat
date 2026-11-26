@@ -1,0 +1,10 @@
+/home/xiaoming/wechat/CMakeFiles/edit_cache.dir
+/home/xiaoming/wechat/CMakeFiles/rebuild_cache.dir
+/home/xiaoming/wechat/src/CMakeFiles/edit_cache.dir
+/home/xiaoming/wechat/src/CMakeFiles/rebuild_cache.dir
+/home/xiaoming/wechat/src/server/CMakeFiles/ChatServer.dir
+/home/xiaoming/wechat/src/server/CMakeFiles/edit_cache.dir
+/home/xiaoming/wechat/src/server/CMakeFiles/rebuild_cache.dir
+/home/xiaoming/wechat/src/client/CMakeFiles/ChatClient.dir
+/home/xiaoming/wechat/src/client/CMakeFiles/edit_cache.dir
+/home/xiaoming/wechat/src/client/CMakeFiles/rebuild_cache.dir

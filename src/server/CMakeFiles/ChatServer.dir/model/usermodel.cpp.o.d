@@ -1,9 +1,9 @@
-src/server/CMakeFiles/ChatServer.dir/usermodel.cpp.o: \
- /home/xiaoming/wechat/src/server/usermodel.cpp \
+src/server/CMakeFiles/ChatServer.dir/model/usermodel.cpp.o: \
+ /home/xiaoming/wechat/src/server/model/usermodel.cpp \
  /usr/include/stdc-predef.h \
- /home/xiaoming/wechat/include/server/usermodel.hpp \
- /home/xiaoming/wechat/include/server/user.hpp /usr/include/c++/15/string \
- /usr/include/c++/15/bits/requires_hosted.h \
+ /home/xiaoming/wechat/include/server/model/usermodel.hpp \
+ /home/xiaoming/wechat/include/server/model/user.hpp \
+ /usr/include/c++/15/string /usr/include/c++/15/bits/requires_hosted.h \
  /usr/include/x86_64-linux-gnu/c++/15/bits/c++config.h \
  /usr/include/x86_64-linux-gnu/c++/15/bits/os_defines.h \
  /usr/include/features.h /usr/include/features-time64.h \

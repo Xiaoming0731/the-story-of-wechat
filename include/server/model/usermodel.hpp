@@ -9,6 +9,7 @@ public:
     User query(int id);
 
     bool updateState(User user);
+    bool updatePwd(int id, const string &pwd);
      
     void resetState();
 };

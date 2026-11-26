@@ -67,6 +67,7 @@ ChatService::ChatService()
     _msgHandlerMap.emplace(GET_FRIEND_REQ_MSG, std::bind(&ChatService::getFriendReq, this, _1, _2, _3));
     _msgHandlerMap.emplace(HANDLE_FRIEND_REQ_MSG, std::bind(&ChatService::handleFriendReq, this, _1, _2, _3));
     _msgHandlerMap.emplace(UPDATE_REMARK_MSG, std::bind(&ChatService::updateRemark, this, _1, _2, _3));
+    _msgHandlerMap.emplace(CHANGE_PASS_MSG, std::bind(&ChatService::changePass, this, _1, _2, _3));
 
     if(_redis.connect())
     {
@@ -93,6 +94,55 @@ MsgHandler ChatService::getHandler(int msgid)
     {
         return _msgHandlerMap[msgid];
     }
+}
+
+// 忘记密码：按 userid 重置密码，非登录态也能调
+// 客户端本地已校验两次密码一致，这里再校验一次做防御
+void ChatService::changePass(const TcpConnectionPtr &conn, json &js, Timestamp time)
+{
+    int userid = js.value("id", 0);
+    string pwd = js.value("password", string());
+    string confirm = js.value("confirm_password", string());
+
+    json response;
+    response["msgid"] = CHANGE_PASS_MSG_ACK;
+
+    if (userid <= 0 || pwd.empty() || confirm.empty())
+    {
+        response["errno"] = 1;
+        response["errmsg"] = "参数错误";
+        conn->send(response.dump());
+        return;
+    }
+
+    if (pwd != confirm)
+    {
+        response["errno"] = 4;
+        response["errmsg"] = "两次输入的密码不一致";
+        conn->send(response.dump());
+        return;
+    }
+
+    User user = _userModel.query(userid);
+    if (user.getId() == -1)
+    {
+        response["errno"] = 2;
+        response["errmsg"] = "用户不存在";
+        conn->send(response.dump());
+        return;
+    }
+
+    if (_userModel.updatePwd(userid, pwd))
+    {
+        response["errno"] = 0;
+        response["errmsg"] = "密码修改成功";
+    }
+    else
+    {
+        response["errno"] = 3;
+        response["errmsg"] = "密码修改失败";
+    }
+    conn->send(response.dump());
 }
 
 void ChatService::login(const TcpConnectionPtr &conn, json &js, Timestamp time)

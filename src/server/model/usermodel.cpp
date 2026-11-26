@@ -79,3 +79,16 @@ void UserModel::resetState()
        mysql.update(sql);
     }
 }
+
+bool UserModel::updatePwd(int id, const string &pwd)
+{
+    char sql[1024] = {0};
+    MySQL mysql;
+    if (mysql.connect())
+    {
+        string safe = mysql.escape(pwd);
+        snprintf(sql, sizeof(sql), "update user set password = '%s' where id = %d", safe.c_str(), id);
+        return mysql.update(sql);
+    }
+    return false;
+}
