@@ -1,0 +1,173 @@
+#include "messagemodel.hpp"
+#include "db.h"
+#include "public.hpp"
+#include "json.hpp"
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+using json = nlohmann::json;
+
+long long MessageModel::insert(int fromid, int toid, int groupid, int type, const string &content)
+{
+    long long mid = 0;
+    MySQL mysql;
+    if (mysql.connect())
+    {
+        string escaped = mysql.escape(content);
+
+        string sql = "insert into message(from_id,to_id,group_id,type,content) values(" +
+                     to_string(fromid) + "," + to_string(toid) + "," + to_string(groupid) + "," +
+                     to_string(type) + ",'" + escaped + "')";
+
+        if (mysql.update(sql))
+        {
+            mid = (long long)mysql_insert_id(mysql.getConnection());
+        }
+    }
+    return mid;
+}
+
+vector<string> MessageModel::queryPrivateHistory(int userid, int friendid, long long beforeId, int limit)
+{
+    vector<string> vec;
+
+    // 用数组下标游标分页，避免 LIMIT offset 越翻越慢
+    string cursor = (beforeId > 0) ? (" and m.id < " + to_string(beforeId)) : "";
+
+    char sql[2048] = {0};
+    snprintf(sql, sizeof(sql),
+             "select m.id,m.from_id,u.name,m.content,m.type,"
+             "date_format(m.created_at,'%%Y-%%m-%%d %%H:%%i:%%s') "
+             "from message m join user u on u.id=m.from_id "
+             "where m.group_id=0 and ((m.from_id=%d and m.to_id=%d) or (m.from_id=%d and m.to_id=%d))"
+             "%s order by m.id desc limit %d",
+             userid, friendid, friendid, userid, cursor.c_str(), limit);
+
+    MySQL mysql;
+    if (mysql.connect())
+    {
+        MYSQL_RES *res = mysql.query(sql);
+        if (res != nullptr)
+        {
+            MYSQL_ROW row;
+            while ((row = mysql_fetch_row(res)) != nullptr)
+            {
+                json msg;
+                msg["mid"] = atoll(row[0]);   // 消息行 id，供客户端作为 before_id 游标
+                msg["id"] = atoi(row[1]);
+                msg["name"] = row[2] ? row[2] : "";
+                msg["msg"] = row[3] ? row[3] : "";
+                msg["type"] = atoi(row[4]);
+                msg["time"] = row[5] ? row[5] : "";
+                vec.push_back(msg.dump());
+            }
+            mysql_free_result(res);
+        }
+    }
+
+    // 查询是倒序取最近 N 条，返回给客户端前转成正序
+    reverse(vec.begin(), vec.end());
+    return vec;
+}
+
+vector<string> MessageModel::queryGroupHistory(int groupid, long long beforeId, int limit)
+{
+    vector<string> vec;
+
+    string cursor = (beforeId > 0) ? (" and m.id < " + to_string(beforeId)) : "";
+
+    char sql[2048] = {0};
+    snprintf(sql, sizeof(sql),
+             "select m.id,m.from_id,u.name,m.content,m.type,"
+             "date_format(m.created_at,'%%Y-%%m-%%d %%H:%%i:%%s') "
+             "from message m join user u on u.id=m.from_id "
+             "where m.group_id=%d%s order by m.id desc limit %d",
+             groupid, cursor.c_str(), limit);
+
+    MySQL mysql;
+    if (mysql.connect())
+    {
+        MYSQL_RES *res = mysql.query(sql);
+        if (res != nullptr)
+        {
+            MYSQL_ROW row;
+            while ((row = mysql_fetch_row(res)) != nullptr)
+            {
+                json msg;
+                msg["mid"] = atoll(row[0]);
+                msg["id"] = atoi(row[1]);
+                msg["name"] = row[2] ? row[2] : "";
+                msg["msg"] = row[3] ? row[3] : "";
+                msg["type"] = atoi(row[4]);
+                msg["time"] = row[5] ? row[5] : "";
+                msg["groupid"] = groupid;
+                vec.push_back(msg.dump());
+            }
+            mysql_free_result(res);
+        }
+    }
+
+    reverse(vec.begin(), vec.end());
+    return vec;
+}
+
+vector<string> MessageModel::queryFramesByIds(const vector<long long> &ids)
+{
+    vector<string> vec;
+    if (ids.empty())
+    {
+        return vec;
+    }
+
+    // 拼成 in (1,2,3) 的形式；id 都是服务端自己生成的长整型，不存在注入风险
+    string inList;
+    for (size_t i = 0; i < ids.size(); ++i)
+    {
+        if (i > 0)
+        {
+            inList += ",";
+        }
+        inList += to_string(ids[i]);
+    }
+
+    char sql[4096] = {0};
+    snprintf(sql, sizeof(sql),
+             "select m.id,m.from_id,m.to_id,m.group_id,u.name,m.content,m.type,"
+             "date_format(m.created_at,'%%Y-%%m-%%d %%H:%%i:%%s') "
+             "from message m join user u on u.id=m.from_id "
+             "where m.id in (%s) order by m.id asc",
+             inList.c_str());
+
+    MySQL mysql;
+    if (mysql.connect())
+    {
+        MYSQL_RES *res = mysql.query(sql);
+        if (res != nullptr)
+        {
+            MYSQL_ROW row;
+            while ((row = mysql_fetch_row(res)) != nullptr)
+            {
+                int groupid = atoi(row[3]);
+
+                json msg;
+                // 和在线转发的帧保持同一套字段，客户端不用区分在线/离线
+                msg["msgid"] = (groupid > 0) ? GROUP_CHAT_MSG : ONE_CHAT_MSG;
+                msg["mid"] = atoll(row[0]);
+                msg["id"] = atoi(row[1]);
+                msg["to"] = atoi(row[2]);
+                if (groupid > 0)
+                {
+                    msg["groupid"] = groupid;
+                }
+                msg["name"] = row[4] ? row[4] : "";
+                msg["msg"] = row[5] ? row[5] : "";
+                msg["type"] = atoi(row[6]);
+                msg["time"] = row[7] ? row[7] : "";
+                vec.push_back(msg.dump());
+            }
+            mysql_free_result(res);
+        }
+    }
+
+    return vec;
+}

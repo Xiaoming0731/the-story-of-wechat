@@ -1,0 +1,30 @@
+# ===== CMake / 编译产物 =====
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+Makefile.Debug
+Makefile.Release
+build/
+bin/
+*.o
+*.o.d
+*.a
+*.so
+*.so.*
+a.out
+*.bin
+compile_commands.json
+
+# ===== 本地测试/实验构建 =====
+test/muduo/build/
+test/muduo/bin/
+test/json/testjson
+
+# ===== IDE =====
+.vscode/
+.idea/
+*.user
+
+# ===== 日志 =====
+*.log
